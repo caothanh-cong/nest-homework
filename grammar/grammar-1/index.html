@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEST | Grammar and Vocab Test #1</title>
+    <style>
+        :root {
+            /* Peach Blossom Color Scheme */
+            --primary: #ffb085; /* Soft Peach Accent */
+            --primary-hover: #ff9c63;
+            --success: #a3c9a3; /* Muted sage green for correct */
+            --bg-dark: #2c2e31; /* Deep warm grey background */
+            --bg-card: #323437; /* Slightly lighter card background */
+            --bg-input: #252729; /* Darker input background */
+            --text-main: #f0e6d2; /* Warm cream text */
+            --text-muted: #d1c7b7; /* Brighter, high-contrast muted text */
+            --border-color: #4a4d51; /* Subtle borders */
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Login Screen --- */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, var(--bg-card) 0%, var(--bg-dark) 100%);
+            z-index: 10;
+        }
+
+        .code-art {
+            font-family: monospace;
+            color: var(--primary);
+            white-space: pre;
+            text-align: center;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+            text-shadow: 2px 2px 0px rgba(255, 176, 133, 0.2);
+        }
+
+        .login-form {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--primary);
+            width: 320px;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--primary);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- Main Assignment Interface --- */
+        #assignment-screen {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 5;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .student-info span {
+            margin-right: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .timer {
+            font-family: monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            background: var(--bg-input);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .timer.warning {
+            color: var(--primary);
+            border-color: var(--primary);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 176, 133, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 176, 133, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 176, 133, 0); }
+        }
+
+        /* --- Single Pane Layout --- */
+        .scrollable-area {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--bg-dark);
+            scroll-behavior: smooth;
+        }
+
+        .test-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        /* --- Content Styling --- */
+        .passage-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 2.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
+            color: var(--text-main);
+        }
+
+        .vector-art {
+            text-align: center;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .section-header {
+            margin-top: 3rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-size: 1.35rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+        
+        .section-header:first-child {
+            margin-top: 0;
+        }
+
+        .section-instruction {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .question-block {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--border-color);
+            transition: border-left-color 0.3s;
+        }
+
+        .question-block:hover {
+            border-left-color: var(--primary);
+        }
+
+        .q-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.4rem 0.6rem;
+            border-radius: 4px;
+            width: 250px;
+            font-family: monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        select.q-input {
+            cursor: pointer;
+            width: 200px;
+            margin-top: 0.5rem;
+        }
+        
+        select.q-input option {
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .q-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .q-input.correct {
+            border-color: var(--success);
+            background: rgba(163, 201, 163, 0.15);
+        }
+
+        .q-input.incorrect {
+            border-color: var(--primary);
+            background: rgba(255, 176, 133, 0.15);
+        }
+
+        .mcq-options {
+            margin: 0.75rem 0;
+            padding-left: 1rem;
+            color: var(--text-muted); /* Increased contrast for better legibility */
+            font-weight: 500;
+            line-height: 1.8;
+        }
+
+        /* --- Inline Explanations --- */
+        .explanation-box {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            background: var(--bg-input);
+            border-left: 4px solid var(--border-color);
+        }
+
+        .explanation-box.correct-exp {
+            border-left-color: var(--success);
+        }
+
+        .explanation-box.incorrect-exp {
+            border-left-color: var(--primary);
+        }
+
+        .exp-text {
+            color: var(--text-muted);
+            display: block;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* --- Results Summary --- */
+        #results-summary {
+            display: none;
+            margin-top: 3rem;
+            padding: 2.5rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+            margin: 0.5rem 0;
+            font-family: monospace;
+        }
+
+        .tier-message {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .tier-title {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        #sync-status {
+            display: block;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="code-art">
+███╗   ██╗███████╗███████╗████████╗
+████╗  ██║██╔════╝██╔════╝╚══██╔══╝
+██╔██╗ ██║█████╗  ███████╗   ██║   
+██║╚██╗██║██╔══╝  ╚════██║   ██║   
+██║ ╚████║███████╗███████║   ██║   
+╚═╝  ╚═══╝╚══════╝╚══════╝   ╚═╝   
+        </div>
+        <div class="login-form">
+            <div class="input-group">
+                <label>Test Taker Name</label>
+                <input type="text" id="studentName" placeholder="Enter your full name" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Class Code</label>
+                <input type="text" id="classCode" placeholder="e.g., IELTS 6.5" required autocomplete="off">
+            </div>
+            <button onclick="startTest()">Start Assignment</button>
+        </div>
+    </div>
+
+    <!-- Main Assignment Screen -->
+    <div id="assignment-screen">
+        <div class="header">
+            <div class="student-info">
+                <span id="display-name">Candidate: </span>
+                <span id="display-class">Class: </span>
+            </div>
+            <div class="timer" id="timer">30:00</div>
+        </div>
+        
+        <div class="scrollable-area">
+            <div class="test-container" id="quiz-form">
+                
+                <!-- SECTION 1 -->
+                <div class="section-header">Section 1: Pronunciation & Stress</div>
+                <div class="section-instruction">Mark the correct letter to indicate the word whose underlined part differs from the other three in pronunciation (Q1-2) or primary stress (Q3-4).</div>
+
+                <div class="question-block">
+                    <p><strong>Question 1.</strong> Pronunciation</p>
+                    <div class="mcq-options">
+                        A. ch<u>i</u>ld<br>B. f<u>i</u>ll<br>C. m<u>i</u>lk<br>D. p<u>i</u>nk
+                    </div>
+                    <select class="q-input" id="q1">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp1" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 2.</strong> Pronunciation</p>
+                    <div class="mcq-options">
+                        A. te<u>ch</u>nique<br>B. <u>ch</u>emist<br>C. <u>ch</u>ildren<br>D. heada<u>ch</u>e
+                    </div>
+                    <select class="q-input" id="q2">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp2" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 3.</strong> Primary Stress</p>
+                    <div class="mcq-options">
+                        A. enjoy<br>B. consist<br>C. beauty<br>D. succeed
+                    </div>
+                    <select class="q-input" id="q3">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp3" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 4.</strong> Primary Stress</p>
+                    <div class="mcq-options">
+                        A. capable<br>B. different<br>C. difficult<br>D. delightful
+                    </div>
+                    <select class="q-input" id="q4">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp4" class="explanation-box"></div>
+                </div>
+
+                <!-- SECTION 2 -->
+                <div class="section-header">Section 2: Grammar & Vocabulary</div>
+                <div class="section-instruction">Mark the correct letter to indicate the correct answer to each of the following questions.</div>
+
+                <div class="question-block">
+                    <p><strong>Question 5.</strong> Hurricane Andrew swept through southern Florida ______ 1992.</p>
+                    <div class="mcq-options">
+                        A. for<br>B. on<br>C. at<br>D. in
+                    </div>
+                    <select class="q-input" id="q5">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp5" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 6.</strong> I ______ from her since she left school.</p>
+                    <div class="mcq-options">
+                        A. don’t hear<br>B. haven’t heard<br>C. didn’t hear<br>D. hasn’t heard
+                    </div>
+                    <select class="q-input" id="q6">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp6" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 7.</strong> Of all the shoes that I have tried on, these ones are ______.</p>
+                    <div class="mcq-options">
+                        A. comfortable<br>B. less comfortable<br>C. more comfortable<br>D. the most comfortable
+                    </div>
+                    <select class="q-input" id="q7">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp7" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 8.</strong> If more chemicals are released into the environment, many species ______ extinct.</p>
+                    <div class="mcq-options">
+                        A. will become<br>B. are becoming<br>C. becomes<br>D. became
+                    </div>
+                    <select class="q-input" id="q8">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp8" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 9.</strong> This shopping mall, which ______ two years ago, attracts a lot of shoppers.</p>
+                    <div class="mcq-options">
+                        A. built<br>B. was built<br>C. will be built<br>D. was building
+                    </div>
+                    <select class="q-input" id="q9">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp9" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 10.</strong> Giving lucky money to the young at Tet is a common ______ in many Asian countries.</p>
+                    <div class="mcq-options">
+                        A. practice<br>B. behaviour<br>C. tradition<br>D. habit
+                    </div>
+                    <select class="q-input" id="q10">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp10" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 11.</strong> This restaurant is ______ for its excellent dishes and service.</p>
+                    <div class="mcq-options">
+                        A. proud<br>B. certain<br>C. famous<br>D. different
+                    </div>
+                    <select class="q-input" id="q11">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp11" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 12.</strong> Mary: “That’s a very nice skirt you’re wearing.” - Jolie: “______”</p>
+                    <div class="mcq-options">
+                        A. You’re welcome.<br>B. That’s all right.<br>C. Don’t mention it.<br>D. Thank you.
+                    </div>
+                    <select class="q-input" id="q12">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp12" class="explanation-box"></div>
+                </div>
+
+                <!-- SECTION 3 -->
+                <div class="section-header">Section 3: Cloze Test</div>
+                <div class="section-instruction">Read the passage below. Mark the correct word to indicate the phrase that best fits each numbered blank.</div>
+
+                <div class="passage-box">
+                    <p>Owning a pet can be a great <strong>(13)</strong> ______. It is a chance to love and care for a living creature. By watching and looking at its growth and behavior, you will discover that having a pet can be exciting and <strong>(14)</strong> ______.</p>
+                    <p>It is also said that owning a pet reaps benefits to your health. You will have lower blood pressure and lower cholesterol levels. Owning a pet gives you a greater sense of well-being and <strong>(15)</strong> ______ your stress level.</p>
+                    <p>Different types of pets need different kinds of care. Some pets are easy to look <strong>(16)</strong> ______ while others are difficult. Pets are not toys and a certain amount of work is needed if you want to take care of <strong>(17)</strong> ______ properly. You must be willing to spend a part of each day to meet your pet's needs.</p>
+                    <p><strong>(18)</strong> ______ pets, big or small, depend on their owners for food, housing and protection. Although love is very important, it alone is not enough.</p>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 13.</strong></p>
+                    <div class="mcq-options">
+                        A. activities<br>B. way<br>C. task<br>D. pleasure
+                    </div>
+                    <select class="q-input" id="q13">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp13" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 14.</strong></p>
+                    <div class="mcq-options">
+                        A. amusing<br>B. amuse<br>C. amused<br>D. amusingly
+                    </div>
+                    <select class="q-input" id="q14">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp14" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 15.</strong></p>
+                    <div class="mcq-options">
+                        A. decreases<br>B. make<br>C. increase<br>D. cause
+                    </div>
+                    <select class="q-input" id="q15">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp15" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 16.</strong></p>
+                    <div class="mcq-options">
+                        A. at<br>B. for<br>C. after<br>D. into
+                    </div>
+                    <select class="q-input" id="q16">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp16" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 17.</strong></p>
+                    <div class="mcq-options">
+                        A. it<br>B. them<br>C. they<br>D. their
+                    </div>
+                    <select class="q-input" id="q17">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp17" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 18.</strong></p>
+                    <div class="mcq-options">
+                        A. A<br>B. Much<br>C. All<br>D. Any
+                    </div>
+                    <select class="q-input" id="q18">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp18" class="explanation-box"></div>
+                </div>
+
+                <!-- SECTION 4 -->
+                <div class="section-header">Section 4: Sentence Transformation</div>
+                <div class="section-instruction">Mark the correct letter to indicate the sentence that is closest in meaning to the original sentence or properly built from cues.</div>
+
+                <div class="question-block">
+                    <p><strong>Question 19.</strong> “What time did you go to bed last night, Mike?” his mother asked.</p>
+                    <div class="mcq-options">
+                        A. Mike’s mother asked him what time he had gone to bed last night.<br>
+                        B. Mike’s mother asked him what time he has gone to bed the previous night.<br>
+                        C. Mike’s mother asked him what time he had gone to bed the previous night.<br>
+                        D. Mike’s mother asked him what time he went to bed last night.
+                    </div>
+                    <select class="q-input" id="q19">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp19" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 20.</strong> The house belongs to my grandparents. It was built in 1975.</p>
+                    <div class="mcq-options">
+                        A. The house which it belongs to my grandparents was built in 1975.<br>
+                        B. The house who belongs to my grandparents was built in 1975.<br>
+                        C. The house which belongs to my grandparents was built in 1975.<br>
+                        D. The house what belongs to my grandparents was built in 1975.
+                    </div>
+                    <select class="q-input" id="q20">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp20" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 21.</strong> Linda / go / cooking class / every Wednesday evening.</p>
+                    <div class="mcq-options">
+                        A. Linda went to the cooking class every Wednesday evening.<br>
+                        B. Linda goes the cooking class every Wednesday evening.<br>
+                        C. Linda will go to the cooking class every Wednesday evening.<br>
+                        D. Linda goes to the cooking class every Wednesday evening.
+                    </div>
+                    <select class="q-input" id="q21">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp21" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 22.</strong> She / tell / me / quiet / because / baby / sleep.</p>
+                    <div class="mcq-options">
+                        A. She tells me to be quiet because the baby was sleeping.<br>
+                        B. She told me be quiet because the baby was sleeping.<br>
+                        C. She told me to be quiet because the baby is sleeping.<br>
+                        D. She told me to be quiet because the baby was sleeping.
+                    </div>
+                    <select class="q-input" id="q22">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp22" class="explanation-box"></div>
+                </div>
+
+                <!-- SECTION 5 -->
+                <div class="section-header">Section 5: Reading Comprehension</div>
+                <div class="section-instruction">Read the passage below. Mark the correct answer to each question.</div>
+
+                <div class="passage-box">
+                    <div class="vector-art">
+                        <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 600px; height: auto; border-radius: 8px; border: 1px solid var(--border-color);">
+                            <defs>
+                                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#ff7e5f"/>
+                                    <stop offset="60%" stop-color="#feb47b"/>
+                                    <stop offset="100%" stop-color="#fdfbfb"/>
+                                </linearGradient>
+                                <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#1e3c72"/>
+                                    <stop offset="100%" stop-color="#2a5298"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Sky -->
+                            <rect width="600" height="250" fill="url(#skyGrad)" />
+                            <!-- Sun & Rays -->
+                            <circle cx="300" cy="140" r="50" fill="#ffd700" opacity="0.9" />
+                            <path d="M 300 90 L 300 40 M 350 140 L 400 140 M 300 190 L 300 240 M 250 140 L 200 140 M 335 105 L 370 70 M 335 175 L 370 210 M 265 175 L 230 210 M 265 105 L 230 70" stroke="#ffd700" stroke-width="4" opacity="0.4" stroke-linecap="round"/>
+                            <!-- Clouds -->
+                            <path d="M 100 80 Q 120 60 140 80 Q 160 70 170 90 Q 180 100 160 110 L 100 110 Q 80 100 100 80 Z" fill="#ffffff" opacity="0.7"/>
+                            <path d="M 450 60 Q 470 40 490 60 Q 510 50 520 70 Q 530 80 510 90 L 450 90 Q 430 80 450 60 Z" fill="#ffffff" opacity="0.6"/>
+                            <!-- Sea -->
+                            <rect x="0" y="160" width="600" height="90" fill="url(#seaGrad)" />
+                            <path d="M 270 170 Q 300 175 330 170" fill="none" stroke="#ffeb3b" stroke-width="3" opacity="0.6" />
+                            <path d="M 260 185 Q 300 190 340 185" fill="none" stroke="#ff9800" stroke-width="2" opacity="0.5" />
+                            <path d="M 280 200 Q 300 205 320 200" fill="none" stroke="#ffeb3b" stroke-width="2" opacity="0.4" />
+                            <!-- Cliffs -->
+                            <path d="M 0 160 L 180 160 L 220 100 L 150 70 L 80 120 L 0 110 Z" fill="#4a4e69" />
+                            <path d="M 0 160 L 150 160 L 180 120 L 100 90 L 0 130 Z" fill="#22223b" opacity="0.8"/>
+                            <!-- Lighthouse Base Island -->
+                            <path d="M 480 160 Q 510 140 560 160 Z" fill="#3a3a3c" />
+                            <!-- Lighthouse -->
+                            <rect x="510" y="60" width="20" height="90" fill="#f8f9fa" />
+                            <rect x="510" y="75" width="20" height="15" fill="#e63946" />
+                            <rect x="510" y="105" width="20" height="15" fill="#e63946" />
+                            <polygon points="520,30 500,50 540,50" fill="#1d3557" />
+                            <rect x="505" y="50" width="30" height="10" fill="#457b9d" />
+                            <circle cx="520" cy="45" r="4" fill="#ffb703" />
+                            <!-- Birds -->
+                            <path d="M 380 90 Q 390 80 400 90 Q 410 80 420 90" fill="none" stroke="#1d3557" stroke-width="2" />
+                            <path d="M 410 60 Q 415 55 420 60 Q 425 55 430 60" fill="none" stroke="#1d3557" stroke-width="1.5" />
+                        </svg>
+                    </div>
+
+                    <p>Ke Ga Cape, which is about twenty-five kilometres from the city of Phan Thiet, is often overlooked by the majority of travellers coming to Viet Nam. Therefore, the peacefulness of this coastal area has been preserved. If you want to experience the 'real', unspoiled side of Viet Nam, we highly recommend that you add Ke Ga Cape to your 'places to visit' list.</p>
+                    <p>Once you've arrived at Ke Ga Cape, its attractions are immediately obvious. Most travellers are attracted by the sight of its untouched cliffs spreading out along the coast and the sound of the casuarina trees rustling in the breeze. On sunny days, you will be enthralled by the harmonious tones of the sea and sky, and the sight of clouds embracing the mountain peaks. You can also admire the splendid sunrise, and later go for a walk to enjoy the mesmerizing sunset. The red-yellow rays of the sun reflected in the waves paint an enchanting picture of the pristine Ke Ga Cape. Sometimes, it may be hard for you to distinguish where the sky ends and the sea begins.</p>
+                    <p>If you want to get to Ke Ga Lighthouse, taking a canoe is highly recommended because it is quick, convenient, and safe. Ke Ga Lighthouse is worth a visit during your Viet Nam tour, if you want to experience daily life in a fishing village. The locals are very friendly, warm-hearted, and sincere. Not surprisingly, they will often invite you to join them for a meal of their freshly caught seafood, which will definitely awaken your taste buds.</p>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 23.</strong> What is the main idea of the passage?</p>
+                    <div class="mcq-options">
+                        A. Ke Ga Cape - a travel destination in Vietnam.<br>
+                        B. The ways to preserve Ke Ga Cape.<br>
+                        C. How Ke Ga Cape attract tourists from all over the world.<br>
+                        D. Some interesting activities in Ke Ga Cape.
+                    </div>
+                    <select class="q-input" id="q23">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp23" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 24.</strong> What attracts most travellers to Ke Ga Cape?</p>
+                    <div class="mcq-options">
+                        A. the harmonious tones of the sea and sky.<br>
+                        B. the sight of clouds embracing the mountain peaks.<br>
+                        C. cliffs spreading out along the coast.<br>
+                        D. The red-yellow rays of the sun reflected in the waves.
+                    </div>
+                    <select class="q-input" id="q24">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp24" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 25.</strong> If you want to get to Ke Ga Lighthouse, you are highly recommended to take ______.</p>
+                    <div class="mcq-options">
+                        A. a bus<br>B. a train<br>C. a plane<br>D. a canoe
+                    </div>
+                    <select class="q-input" id="q25">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp25" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 26.</strong> What are the locals in Ke Ga Lighthouse like?</p>
+                    <div class="mcq-options">
+                        A. loyal and funny<br>B. warm-hearted and quick<br>C. friendly and sincere<br>D. safe and convenient
+                    </div>
+                    <select class="q-input" id="q26">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp26" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 27.</strong> The word “enchanting” is CLOSEST in meaning to ______.</p>
+                    <div class="mcq-options">
+                        A. attractive<br>B. ugly<br>C. special<br>D. exciting
+                    </div>
+                    <select class="q-input" id="q27">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp27" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <p><strong>Question 28.</strong> The word “warm-hearted” is OPPOSITE in meaning to ______.</p>
+                    <div class="mcq-options">
+                        A. kind<br>B. useful<br>C. gentle<br>D. unfriendly
+                    </div>
+                    <select class="q-input" id="q28">
+                        <option value="">-- Select Answer --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                    <div id="exp28" class="explanation-box"></div>
+                </div>
+
+                <button id="submitBtn" onclick="submitTest()" style="margin-top: 2rem; padding: 1.25rem;">Submit Answers</button>
+
+                <!-- Results Summary Inline -->
+                <div id="results-summary">
+                    <div class="tier-title" id="tier-title">Assignment Graded</div>
+                    <div class="score-display"><span id="final-score" style="color: var(--primary);">0</span>/28</div>
+                    <div class="tier-message" id="tier-message">Grading in progress...</div>
+                    <span id="sync-status">Syncing results to teacher...</span>
+                    <br>
+                    <button onclick="location.reload()" style="background: transparent; border: 1px solid var(--text-muted); color: var(--text-main); margin-top: 1rem; width: auto; padding: 0.75rem 2rem;">Refresh Page</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ASSIGNMENT_NAME = "NEST: Grammar and Vocab Test #1";
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxL7UqB79-fNZmL1Dskt5wOVgaur4qcYuyQvWosRVCWEFBg-clReIKD6BzGzf4cJkbz/exec';
+
+        let timeLeft = 30 * 60; // 30 minutes
+        let timerInterval;
+
+        const answerKey = {
+            q1: ["a"], q2: ["c"], q3: ["c"], q4: ["d"], 
+            q5: ["d"], q6: ["b"], q7: ["d"], q8: ["a"], 
+            q9: ["b"], q10: ["a"], q11: ["c"], q12: ["d"],
+            q13: ["d"], q14: ["a"], q15: ["a"], q16: ["c"], 
+            q17: ["b"], q18: ["c"], q19: ["c"], q20: ["c"], 
+            q21: ["d"], q22: ["d"], q23: ["a"], q24: ["c"], 
+            q25: ["d"], q26: ["c"], q27: ["a"], q28: ["d"]
+        };
+
+        const explanations = {
+            q1: "'child' is pronounced with /aɪ/, while the others use /ɪ/.",
+            q2: "'children' is pronounced with /tʃ/, while the others use /k/.",
+            q3: "'beauty' has stress on the 1st syllable, the others have stress on the 2nd syllable.",
+            q4: "'delightful' has stress on the 2nd syllable, the others have stress on the 1st syllable.",
+            q5: "Use 'in' with years (e.g., in 1992).",
+            q6: "'since' indicates present perfect tense ('haven't heard').",
+            q7: "Superlative form ('the most comfortable') is required when comparing more than two items ('Of all the shoes...').",
+            q8: "Type 1 Conditional: If + Present Simple, Future Simple ('will become').",
+            q9: "Passive voice in the past simple ('was built') is required here.",
+            q10: "'Common practice' is a standard English collocation.",
+            q11: "The correct preposition phrase is 'famous for'.",
+            q12: "'Thank you.' is the correct response to a compliment.",
+            q13: "Context: owning a pet provides 'pleasure'.",
+            q14: "Parallel structure with 'exciting' requires the adjective 'amusing'.",
+            q15: "Owning a pet 'decreases' your stress level.",
+            q16: "The phrasal verb 'look after' means to care for.",
+            q17: "'them' refers to the plural noun 'pets'.",
+            q18: "Context requires 'All' (All pets, big or small...).",
+            q19: "Reported speech: 'last night' changes to 'the previous night', and past simple changes to past perfect ('had gone').",
+            q20: "Relative clause combining the two sentences: 'which belongs to my grandparents'.",
+            q21: "Present simple ('goes to') indicates a regular routine ('every Wednesday evening').",
+            q22: "Reported speech structure: 'told me to be quiet' + past continuous for the reason ('was sleeping').",
+            q23: "The passage primarily describes Ke Ga Cape as a travel destination.",
+            q24: "Paragraph 2 states: 'Most travellers are attracted by the sight of its untouched cliffs...'",
+            q25: "Paragraph 3 states: 'taking a canoe is highly recommended...'",
+            q26: "Paragraph 3 states: 'The locals are very friendly, warm-hearted, and sincere.'",
+            q27: "'Enchanting' means delightfully charming or 'attractive'.",
+            q28: "The opposite of 'warm-hearted' (kind/friendly) is 'unfriendly'."
+        };
+
+        function startTest() {
+            const name = document.getElementById('studentName').value.trim();
+            const code = document.getElementById('classCode').value.trim();
+
+            if (!name || !code) {
+                alert("Student Name and Class Code are required before accessing the test.");
+                return;
+            }
+
+            document.getElementById('display-name').innerText = `Candidate: ${name}`;
+            document.getElementById('display-class').innerText = `Class: ${code}`;
+            
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('assignment-screen').style.display = 'flex';
+
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitTest();
+                return;
+            }
+
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerDisplay = document.getElementById('timer');
+            
+            timerDisplay.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeLeft <= 300) { 
+                timerDisplay.classList.add('warning');
+            }
+        }
+
+        function cleanString(str) {
+            return str.toLowerCase().replace(/[.,]/g, '').trim();
+        }
+
+        function submitTest() {
+            clearInterval(timerInterval);
+            let score = 0;
+            const total = 28;
+            const name = document.getElementById('studentName').value.trim() || "Anonymous (Timeout)";
+            const studentClass = document.getElementById('classCode').value.trim() || "Unknown";
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Grading...";
+
+            for (let i = 1; i <= 28; i++) {
+                const inputEl = document.getElementById(`q${i}`);
+                const expBox = document.getElementById(`exp${i}`);
+                const inputVal = cleanString(inputEl.value);
+                inputEl.disabled = true;
+
+                if (answerKey[`q${i}`].some(ans => cleanString(ans) === inputVal)) {
+                    score++;
+                    inputEl.classList.add('correct');
+                    expBox.classList.add('correct-exp');
+                    expBox.innerHTML = `<span style="color: var(--success); font-weight: bold;">Correct! ✅</span><span class="exp-text">Explanation: ${explanations[`q${i}`]}</span>`;
+                } else {
+                    inputEl.classList.add('incorrect');
+                    expBox.classList.add('incorrect-exp');
+                    const displayAns = answerKey[`q${i}`][0].toUpperCase();
+                    expBox.innerHTML = `<span style="color: var(--primary); font-weight: bold;">Incorrect ❌</span> The correct answer is: <strong>${displayAns}</strong><span class="exp-text">Explanation: ${explanations[`q${i}`]}</span>`;
+                }
+                expBox.style.display = 'block';
+            }
+
+            displayResults(score);
+
+            const submission = new URLSearchParams();
+            submission.set("assignmentName", ASSIGNMENT_NAME);
+            submission.set("assignment", ASSIGNMENT_NAME);
+            submission.set("name", name);
+            submission.set("studentClass", studentClass);
+            submission.set("score", String(score));
+            submission.set("total", String(total));
+
+            const syncStatus = document.getElementById('sync-status');
+            
+            fetch(`${GOOGLE_SCRIPT_URL}?${submission.toString()}`, {
+                method: "GET",
+                mode: "no-cors",
+                cache: "no-store"
+            })
+            .then(() => {
+                submitBtn.innerText = "Results Synced";
+                submitBtn.style.background = "var(--success)"; 
+                submitBtn.style.color = "var(--bg-dark)";
+                if (syncStatus) {
+                    syncStatus.innerText = "Results successfully synced to your teacher.";
+                    syncStatus.style.color = "var(--success)";
+                }
+            })
+            .catch(() => {
+                submitBtn.innerText = "Sync Failed";
+                submitBtn.style.background = "var(--border-color)"; 
+                submitBtn.style.color = "var(--text-muted)";
+                if (syncStatus) {
+                    syncStatus.innerText = "Error syncing results. Check your connection.";
+                    syncStatus.style.color = "var(--primary)";
+                }
+            });
+        }
+
+        function displayResults(score) {
+            const summaryBox = document.getElementById('results-summary');
+            const scoreDisplay = document.getElementById('final-score');
+            const messageDisplay = document.getElementById('tier-message');
+            const titleDisplay = document.getElementById('tier-title');
+
+            summaryBox.style.display = 'block';
+            scoreDisplay.innerText = score;
+
+            if (score >= 25) {
+                titleDisplay.innerText = "Excellent Work";
+                titleDisplay.style.color = "var(--success)"; 
+                scoreDisplay.style.color = "var(--success)";
+                messageDisplay.innerText = "Outstanding performance! You have a very strong grasp of English grammar and vocabulary.";
+            } else if (score >= 18) {
+                titleDisplay.innerText = "Good Job";
+                titleDisplay.style.color = "#85b0ff"; 
+                scoreDisplay.style.color = "#85b0ff";
+                messageDisplay.innerText = "Solid effort. Review the explanations for the questions you missed to improve further.";
+            } else if (score >= 10) {
+                titleDisplay.innerText = "Needs Improvement";
+                titleDisplay.style.color = "#ffdf85"; 
+                scoreDisplay.style.color = "#ffdf85";
+                messageDisplay.innerText = "You're getting there, but make sure to practice your grammar and reading comprehension.";
+            } else {
+                titleDisplay.innerText = "Review Required";
+                titleDisplay.style.color = "var(--primary)"; 
+                scoreDisplay.style.color = "var(--primary)";
+                messageDisplay.innerText = "It looks like you struggled with this one. Take some time to review the core concepts.";
+            }
+
+            setTimeout(() => {
+                summaryBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 300);
+        }
+    </script>
+</body>
+</html>

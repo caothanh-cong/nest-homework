@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEST | Listening Assignment</title>
+    <style>
+        :root {
+            --primary: #dc2626; /* Blood red */
+            --primary-hover: #b91c1c;
+            --success: #10b981; /* Green for correct */
+            --bg-dark: #121212; 
+            --bg-card: #1e1e1e;
+            --bg-input: #262626;
+            --text-main: #f5f5f5;
+            --text-muted: #a3a3a3;
+            --border-color: #3f3f46;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Login Screen --- */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #262626 0%, #121212 100%);
+            z-index: 10;
+        }
+
+        .code-art {
+            font-family: monospace;
+            color: var(--text-main);
+            white-space: pre;
+            text-align: center;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+            text-shadow: 2px 2px 0px rgba(220, 38, 38, 0.5);
+        }
+
+        .login-form {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--primary);
+            width: 320px;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: #52525b;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- Main Assignment Interface --- */
+        #assignment-screen {
+            display: none;
+            width: 100%;
+            max-width: 1600px;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .student-info span {
+            margin-right: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .timer {
+            font-family: monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+            background: var(--bg-input);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .timer.warning {
+            color: var(--primary);
+            border-color: var(--primary);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .audio-panel, .questions-container {
+            flex: 1;
+            padding: 2.5rem;
+            overflow-y: auto;
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .audio-panel {
+            border-right: 1px solid var(--border-color);
+            background: #171717;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .questions-container {
+            background: var(--bg-dark);
+            scroll-behavior: smooth;
+        }
+
+        .vector-art {
+            text-align: center;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+            margin-top: 2rem;
+        }
+
+        h2 {
+            color: var(--text-main);
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+            width: 100%;
+        }
+
+        /* --- Highlight Tool Styling --- */
+        mark.user-highlight {
+            background-color: rgba(236, 201, 75, 0.4);
+            color: inherit;
+            padding: 0.1rem 0;
+            border-radius: 2px;
+            cursor: pointer;
+            border-bottom: 1px dashed #ecc94b;
+        }
+
+        mark.user-highlight:hover {
+            background-color: rgba(236, 201, 75, 0.6);
+        }
+
+        #highlight-popup {
+            display: none;
+            position: fixed;
+            background: var(--bg-input);
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            font-weight: bold;
+        }
+
+        #highlight-popup:hover {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .question-block {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--border-color);
+            transition: border-left-color 0.3s;
+        }
+
+        .question-block:hover {
+            border-left-color: var(--primary);
+        }
+
+        .q-input {
+            background: var(--bg-input);
+            border: 1px solid #71717a;
+            color: var(--text-main);
+            padding: 0.4rem 0.6rem;
+            border-radius: 4px;
+            width: 250px;
+            font-family: monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .q-input:focus {
+            outline: none;
+            border-color: var(--text-main);
+        }
+
+        .q-input.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .q-input.incorrect {
+            border-color: var(--primary);
+            background: rgba(220, 38, 38, 0.1);
+        }
+
+        .radio-group label {
+            display: block;
+            margin: 0.5rem 0;
+            padding: 0.75rem;
+            background: var(--bg-input);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .radio-group label:hover {
+            background: #3f3f46;
+        }
+        
+        .radio-group input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--primary);
+        }
+
+        /* --- Inline Explanations --- */
+        .explanation-box {
+            display: none;
+            margin-top: 0.75rem;
+            padding: 1rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            background: var(--bg-input);
+            border-left: 4px solid var(--border-color);
+        }
+
+        .explanation-box.correct-exp {
+            border-left-color: var(--success);
+        }
+
+        .explanation-box.incorrect-exp {
+            border-left-color: var(--primary);
+        }
+
+        .exp-text {
+            color: var(--text-muted);
+            display: block;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* --- Results Summary --- */
+        #results-summary {
+            display: none;
+            margin-top: 3rem;
+            padding: 2.5rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+            margin: 0.5rem 0;
+            font-family: monospace;
+        }
+
+        .tier-message {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .tier-title {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        #sync-status {
+            display: block;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="code-art">
+███╗   ██╗███████╗███████╗████████╗
+████╗  ██║██╔════╝██╔════╝╚══██╔══╝
+██╔██╗ ██║█████╗  ███████╗   ██║   
+██║╚██╗██║██╔══╝  ╚════██║   ██║   
+██║ ╚████║███████╗███████║   ██║   
+╚═╝  ╚═══╝╚══════╝╚══════╝   ╚═╝
+        </div>
+        <div class="login-form">
+            <div class="input-group">
+                <label>Student Name</label>
+                <input type="text" id="studentName" placeholder="Enter your full name" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Class Code</label>
+                <input type="text" id="classCode" placeholder="e.g., N04A, N05C" required autocomplete="off">
+            </div>
+            <button onclick="startTest()">Commence Assignment</button>
+        </div>
+    </div>
+
+    <!-- Main Assignment Screen -->
+    <div id="assignment-screen">
+        <div class="header">
+            <div class="student-info">
+                <span id="display-name">Student: </span>
+                <span id="display-class">Class: </span>
+            </div>
+            <div class="timer" id="timer">07:00</div>
+        </div>
+        
+        <div class="workspace">
+            <!-- Floating Highlight Popup -->
+            <div id="highlight-popup" onclick="applyHighlight()">Highlight</div>
+
+            <!-- Audio Panel -->
+            <div class="audio-panel">
+                <div class="vector-art">
+                    <svg viewBox="0 0 100 100" width="120" height="120">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 5" />
+                        <path d="M40,30 L40,70 L70,50 Z" fill="#dc2626" />
+                        <circle cx="50" cy="50" r="25" fill="none" stroke="#71717a" stroke-width="1" />
+                        <circle cx="50" cy="50" r="35" fill="none" stroke="#71717a" stroke-width="1" />
+                    </svg>
+                </div>
+                <h3 style="color: var(--primary); text-transform: uppercase; letter-spacing: 2px;">Listening Exercise Audio</h3>
+                <p style="color: var(--text-muted); text-align: center; font-size: 0.9rem; max-width: 400px;">
+                    The audio playback has started automatically. Interaction controls are disabled to simulate a real testing environment. Listen carefully to answer Questions 1-10.
+                </p>
+                
+                <audio id="audio-player">
+                    <source src="listening2.m4a" type="audio/mp4">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <!-- Questions -->
+            <div class="questions-container" id="quiz-form">
+                
+                <h2>Part 1: Questions 1-10</h2>
+                
+                <h3 style="margin-top: 1.5rem;">Questions 1-4</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Choose the correct answer A, B, C, or D.</p>
+
+                <!-- Q1 -->
+                <div class="question-block radio-group">
+                    <p><strong>1.</strong> How did the student get the university prospectus?</p>
+                    <label><input type="radio" name="q1" value="A"> A. From the woman</label>
+                    <label><input type="radio" name="q1" value="B"> B. From the Internet</label>
+                    <label><input type="radio" name="q1" value="C"> C. From a friend</label>
+                    <label><input type="radio" name="q1" value="D"> D. During a visit to the university</label>
+                    <div id="exp1" class="explanation-box"></div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="question-block radio-group">
+                    <p><strong>2.</strong> What is the A-level requirement for the course?</p>
+                    <label><input type="radio" name="q2" value="A"> A. BBB</label>
+                    <label><input type="radio" name="q2" value="B"> B. BBC</label>
+                    <label><input type="radio" name="q2" value="C"> C. BCC</label>
+                    <label><input type="radio" name="q2" value="D"> D. There is no clear requirement.</label>
+                    <div id="exp2" class="explanation-box"></div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="question-block radio-group">
+                    <p><strong>3.</strong> What A levels is the student taking?</p>
+                    <label><input type="radio" name="q3" value="A"> A. He doesn’t say.</label>
+                    <label><input type="radio" name="q3" value="B"> B. He hasn’t started his A levels yet.</label>
+                    <label><input type="radio" name="q3" value="C"> C. Politics, a language, and another subject</label>
+                    <label><input type="radio" name="q3" value="D"> D. Economics, geography, and history</label>
+                    <div id="exp3" class="explanation-box"></div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="question-block radio-group">
+                    <p><strong>4.</strong> Who can use the language lab?</p>
+                    <label><input type="radio" name="q4" value="A"> A. Only students who have chosen to study a language</label>
+                    <label><input type="radio" name="q4" value="B"> B. Only students who are preparing for work abroad</label>
+                    <label><input type="radio" name="q4" value="C"> C. Students who have chosen one of the five languages offered on the course</label>
+                    <label><input type="radio" name="q4" value="D"> D. Any student</label>
+                    <div id="exp4" class="explanation-box"></div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">Questions 5-7</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Answer the following questions using <strong>NO MORE THAN THREE WORDS OR NUMBERS</strong> for each answer.</p>
+
+                <!-- Q5-Q7 -->
+                <div class="question-block">
+                    <p><strong>5.</strong> Who decides the country in which the student will work in year three?</p>
+                    <input type="text" class="q-input" id="q5">
+                    <div id="exp5" class="explanation-box"></div>
+
+                    <p style="margin-top: 1.5rem;"><strong>6.</strong> How many students went to work in either Singapore or Brunei this year?</p>
+                    <input type="text" class="q-input" id="q6">
+                    <div id="exp6" class="explanation-box"></div>
+
+                    <p style="margin-top: 1.5rem;"><strong>7.</strong> What is the advantage of translating or checking translations?</p>
+                    <input type="text" class="q-input" id="q7">
+                    <div id="exp7" class="explanation-box"></div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">Questions 8-10</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Complete the following sentences using <strong>NO MORE THAN THREE WORDS</strong> for each gap.</p>
+
+                <!-- Q8-Q10 -->
+                <div class="question-block">
+                    <p><strong>8.</strong> The woman points out that the student can teach English and do <input type="text" class="q-input" id="q8"> together.</p>
+                    <div id="exp8" class="explanation-box"></div>
+
+                    <p style="margin-top: 1.5rem;"><strong>9.</strong> First-year students can study a language or do a project, but are <input type="text" class="q-input" id="q9"> on one.</p>
+                    <div id="exp9" class="explanation-box"></div>
+
+                    <p style="margin-top: 1.5rem;"><strong>10.</strong> There are no department <input type="text" class="q-input" id="q10"> for first-year students.</p>
+                    <div id="exp10" class="explanation-box"></div>
+                </div>
+
+                <button id="submitBtn" onclick="submitTest()" style="margin-top: 1rem; padding: 1.25rem;">Submit Assessment</button>
+
+                <!-- Results Summary Inline -->
+                <div id="results-summary">
+                    <div class="tier-title" id="tier-title">Score</div>
+                    <div class="score-display"><span id="final-score" style="color: var(--primary);">0</span>/10</div>
+                    <div class="tier-message" id="tier-message">Processing results...</div>
+                    <span id="sync-status">Syncing results to database...</span>
+                    <br>
+                    <button onclick="location.reload()" style="background: transparent; border: 1px solid var(--text-muted); color: var(--text-main); margin-top: 1rem; width: auto; padding: 0.75rem 2rem;">Return to Home</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ASSIGNMENT_NAME = "NEST: Listening Exercise 2";
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxL7UqB79-fNZmL1Dskt5wOVgaur4qcYuyQvWosRVCWEFBg-clReIKD6BzGzf4cJkbz/exec';
+
+        let timeLeft = 7 * 60; // 7 minutes
+        let timerInterval;
+
+        const answersMCQ = {
+            q1: "B",
+            q2: "C",
+            q3: "D",
+            q4: "D"
+        };
+
+        const answersText = {
+            q5: ["student", "the student"],
+            q6: ["none", "0", "zero"],
+            q7: ["well paid", "quite well paid"],
+            q8: ["aid work"],
+            q9: ["assessed", "only assessed"],
+            q10: ["scholarships"]
+        };
+
+        const explanations = {
+            q1: "Because the student says he downloaded it, we can assure that he got it from the Internet.",
+            q2: "As the student asks if the A-level entrance requirement was BCC, and the woman confirms yes. (Note: The 3 Bs mentioned later is an average, not the requirement).",
+            q3: "The student says he’s not studying politics or languages but taking the other three (which implies economics, history, and geography).",
+            q4: "The woman says students are free to use regardless of the subjects they are taking, which means that any student can use.",
+            q5: "The student asks: 'Can I spend my year abroad in any country in the region I choose?' and the woman says 'Yes'. This implies the student decides.",
+            q6: "The woman says this year none went to Singapore or Brunei.",
+            q7: "From the passage: 'this job is quite well paid, but your language skills have to be up to scratch'.",
+            q8: "The student says he was attracted by the idea of teaching English or doing aid work, and then the woman tells him that it’s possible to do both together.",
+            q9: "The only choice in year one is a language or a project. However, students are only assessed on either the language or the project.",
+            q10: "The student asks about scholarships from the department for first-year students and the woman answers that nothing is available."
+        };
+
+        // --- Test-Grade Highlight Tool Logic ---
+        let currentRange = null;
+
+        // Expanded listener to entire workspace to allow highlighting questions
+        document.querySelector('.workspace').addEventListener('mouseup', function(e) {
+            const selection = window.getSelection();
+            const popup = document.getElementById('highlight-popup');
+
+            if (!selection.isCollapsed && selection.toString().trim().length > 0) {
+                const range = selection.getRangeAt(0);
+                const workspaceContainer = document.querySelector('.workspace');
+
+                // Ensure selection is inside the test environment workspace
+                if (workspaceContainer.contains(range.commonAncestorContainer)) {
+                    currentRange = range;
+                    const rect = range.getBoundingClientRect();
+
+                    // Fixed positioning prevents bugginess across scroll containers
+                    popup.style.top = `${rect.top - 40}px`;
+                    popup.style.left = `${rect.left + (rect.width / 2) - 40}px`;
+                    popup.style.display = 'block';
+                    return;
+                }
+            }
+            
+            // Hide popup if clicking elsewhere without text selection
+            if (e.target.id !== 'highlight-popup') {
+                popup.style.display = 'none';
+            }
+        });
+
+        function applyHighlight() {
+            if (!currentRange) return;
+
+            try {
+                // Safely extract contents (preserves HTML tags within selection)
+                const fragment = currentRange.extractContents();
+                const mark = document.createElement('mark');
+                
+                mark.className = 'user-highlight';
+                mark.title = 'Click to remove highlight';
+                
+                // Allow removing highlight on click (preserves nested formatting)
+                mark.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Prevent re-triggering highlight popup
+                    const parent = this.parentNode;
+                    // Unpack children safely instead of forcing plain text
+                    while (this.firstChild) {
+                        parent.insertBefore(this.firstChild, this);
+                    }
+                    parent.removeChild(this);
+                    parent.normalize();
+                    
+                    window.getSelection().removeAllRanges();
+                    document.getElementById('highlight-popup').style.display = 'none';
+                });
+
+                mark.appendChild(fragment);
+                currentRange.insertNode(mark);
+                window.getSelection().removeAllRanges();
+            } catch (err) {
+                console.log("Cross-boundary highlight restricted.", err);
+                // Standard failsafe if highlighting crosses complex block barriers
+                alert("Please highlight text within a single paragraph or section.");
+            }
+
+            document.getElementById('highlight-popup').style.display = 'none';
+            currentRange = null;
+        }
+
+        function startTest() {
+            const name = document.getElementById('studentName').value.trim();
+            const code = document.getElementById('classCode').value.trim();
+
+            if (!name || !code) {
+                alert("Student Name and Class Code are required before accessing the file.");
+                return;
+            }
+
+            document.getElementById('display-name').innerText = `Student: ${name}`;
+            document.getElementById('display-class').innerText = `Class: ${code}`;
+            
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('assignment-screen').style.display = 'flex';
+
+            // Start Audio
+            const audio = document.getElementById('audio-player');
+            audio.play().catch(e => console.log("Audio autoplay prevented by browser permissions. Ensure interaction is allowed."));
+
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitTest();
+                return;
+            }
+
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerDisplay = document.getElementById('timer');
+            
+            timerDisplay.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeLeft <= 60) { 
+                timerDisplay.classList.add('warning');
+            }
+        }
+
+        function cleanString(str) {
+            return str.toLowerCase().replace(/[.,]/g, '').trim();
+        }
+
+        function submitTest() {
+            clearInterval(timerInterval);
+            let score = 0;
+            const total = 10;
+            const name = document.getElementById('studentName').value.trim() || "Anonymous (Timeout)";
+            const studentClass = document.getElementById('classCode').value.trim() || "Unknown";
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Processing Results...";
+
+            // Stop audio
+            const audio = document.getElementById('audio-player');
+            if(audio) audio.pause();
+
+            // Process MCQ (1-4)
+            for (let i = 1; i <= 4; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const expBox = document.getElementById(`exp${i}`);
+                const radios = document.querySelectorAll(`input[name="q${i}"]`);
+                radios.forEach(r => r.disabled = true);
+                
+                if (selected && selected.value === answersMCQ[`q${i}`]) {
+                    score++;
+                    expBox.classList.add('correct-exp');
+                    expBox.innerHTML = `<span style="color: var(--success); font-weight: bold;">Correct! ✅</span><span class="exp-text">Explanation: "${explanations[`q${i}`]}"</span>`;
+                } else {
+                    expBox.classList.add('incorrect-exp');
+                    expBox.innerHTML = `<span style="color: var(--primary); font-weight: bold;">Incorrect ❌</span> The correct answer is: <strong>${answersMCQ[`q${i}`]}</strong><span class="exp-text">Explanation: "${explanations[`q${i}`]}"</span>`;
+                }
+                expBox.style.display = 'block';
+            }
+
+            // Process Fill-in-the-blanks (5-10)
+            for (let i = 5; i <= 10; i++) {
+                const inputEl = document.getElementById(`q${i}`);
+                const expBox = document.getElementById(`exp${i}`);
+                const inputVal = cleanString(inputEl.value);
+                inputEl.disabled = true;
+
+                if (answersText[`q${i}`].some(ans => cleanString(ans) === inputVal)) {
+                    score++;
+                    inputEl.classList.add('correct');
+                    expBox.classList.add('correct-exp');
+                    expBox.innerHTML = `<span style="color: var(--success); font-weight: bold;">Correct! ✅</span><span class="exp-text">Explanation: "${explanations[`q${i}`]}"</span>`;
+                } else {
+                    inputEl.classList.add('incorrect');
+                    expBox.classList.add('incorrect-exp');
+                    expBox.innerHTML = `<span style="color: var(--primary); font-weight: bold;">Incorrect ❌</span> The correct answer is: <strong>${answersText[`q${i}`][0]}</strong><span class="exp-text">Explanation: "${explanations[`q${i}`]}"</span>`;
+                }
+                expBox.style.display = 'block';
+            }
+
+            displayResults(score);
+
+            // Setup for Google Sheets Sync
+            const submission = new URLSearchParams();
+            submission.set("assignmentName", ASSIGNMENT_NAME);
+            submission.set("assignment", ASSIGNMENT_NAME);
+            submission.set("name", name);
+            submission.set("studentClass", studentClass);
+            submission.set("score", String(score));
+            submission.set("total", String(total));
+
+            const syncStatus = document.getElementById('sync-status');
+            
+            fetch(`${GOOGLE_SCRIPT_URL}?${submission.toString()}`, {
+                method: "GET",
+                mode: "no-cors",
+                cache: "no-store"
+            })
+            .then(() => {
+                submitBtn.innerText = "Results Submitted successfully";
+                submitBtn.style.background = "#10b981"; // Success green
+                if (syncStatus) {
+                    syncStatus.innerText = "Grades synced with the central database.";
+                    syncStatus.style.color = "var(--success)";
+                }
+            })
+            .catch(() => {
+                submitBtn.innerText = "Submission Error";
+                submitBtn.style.background = "#52525b"; // Muted grey
+                if (syncStatus) {
+                    syncStatus.innerText = "Error syncing results. Please notify your instructor.";
+                    syncStatus.style.color = "var(--primary)";
+                }
+            });
+        }
+
+        function displayResults(score) {
+            const summaryBox = document.getElementById('results-summary');
+            const scoreDisplay = document.getElementById('final-score');
+            const messageDisplay = document.getElementById('tier-message');
+            const titleDisplay = document.getElementById('tier-title');
+
+            summaryBox.style.display = 'block';
+            scoreDisplay.innerText = score;
+
+            if (score >= 9) {
+                titleDisplay.innerText = "Excellent";
+                titleDisplay.style.color = "#10b981"; 
+                scoreDisplay.style.color = "#10b981";
+                messageDisplay.innerText = "Great job, you have a strong understanding of the material.";
+            } else if (score >= 6) {
+                titleDisplay.innerText = "Good";
+                titleDisplay.style.color = "#3b82f6"; 
+                scoreDisplay.style.color = "#3b82f6";
+                messageDisplay.innerText = "Solid work, but there is some room for improvement.";
+            } else if (score >= 4) {
+                titleDisplay.innerText = "Fair";
+                titleDisplay.style.color = "#f59e0b"; 
+                scoreDisplay.style.color = "#f59e0b";
+                messageDisplay.innerText = "Review the explanations and try to catch more details next time.";
+            } else {
+                titleDisplay.innerText = "Needs Improvement";
+                titleDisplay.style.color = "#dc2626"; 
+                scoreDisplay.style.color = "#dc2626";
+                messageDisplay.innerText = "Keep practicing your listening skills.";
+            }
+
+            setTimeout(() => {
+                summaryBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 300);
+        }
+    </script>
+</body>
+</html>

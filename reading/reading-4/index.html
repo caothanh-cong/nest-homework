@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEST | Reading Assignment</title>
+    <style>
+        :root {
+            /* Peach Blossom Dark Theme */
+            --primary: #df9a88; /* Peach accent */
+            --primary-hover: #c98270;
+            --success: #38a169; /* Green for correct */
+            --bg-main: #242221; /* Dark warm brownish-gray */
+            --bg-card: #1c1a19; /* Slightly darker for cards */
+            --bg-input: #2d2a29; /* Input backgrounds */
+            --bg-panel: #201e1d; /* Side panel background */
+            --text-main: #fcece8; /* Pale peach-tinted white for main text */
+            --text-muted: #a89f9c; /* Muted text */
+            --border-color: #3d3836;
+            --error: #e53e3e;
+            --highlight: rgba(236, 201, 75, 0.4); /* Highlight yellow tint */
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Login Screen --- */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #242221 0%, #1c1a19 100%);
+            z-index: 10;
+        }
+
+        .login-logo {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 4px solid var(--border-color);
+        }
+
+        .login-form {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+            border-top: 5px solid var(--primary);
+            width: 320px;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(223, 154, 136, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--primary);
+            color: #1c1a19;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: #4a4543;
+            color: #a89f9c;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- Main Assignment Interface --- */
+        #assignment-screen {
+            display: none;
+            width: 100%;
+            max-width: 1600px;
+            height: 100vh;
+            flex-direction: column;
+            background: var(--bg-card);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 1.5rem;
+            border: 2px solid var(--primary);
+        }
+
+        .student-info span {
+            margin-right: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .timer {
+            font-family: monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+            background: var(--bg-card);
+            padding: 0.5rem 1.25rem;
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+        }
+
+        .timer.warning {
+            color: var(--error);
+            border-color: var(--error);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(229, 62, 62, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(229, 62, 62, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(229, 62, 62, 0); }
+        }
+
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .passage-container, .questions-container {
+            flex: 1;
+            padding: 2.5rem;
+            overflow-y: auto;
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .passage-container {
+            border-right: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            user-select: text;
+        }
+
+        .questions-container {
+            background: var(--bg-card);
+            scroll-behavior: smooth;
+        }
+
+        .featured-image {
+            width: 100%;
+            max-width: 400px;
+            display: block;
+            margin: 1.5rem auto 2rem; 
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-top: 0;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        /* --- Highlight Tool Styling --- */
+        mark.user-highlight {
+            background-color: var(--highlight);
+            color: inherit;
+            padding: 0.1rem 0;
+            border-radius: 2px;
+            cursor: pointer;
+            border-bottom: 1px dashed #ecc94b;
+        }
+
+        mark.user-highlight:hover {
+            background-color: rgba(236, 201, 75, 0.6);
+        }
+
+        #highlight-popup {
+            display: none;
+            position: fixed; /* Changed to fixed for accurate viewport positioning */
+            background: #2d2a29;
+            color: #fcece8;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            font-weight: bold;
+        }
+
+        #highlight-popup:hover {
+            background: var(--primary);
+            color: #1c1a19;
+        }
+
+        .question-block {
+            background: var(--bg-input);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--border-color);
+            transition: border-left-color 0.3s;
+        }
+
+        .question-block:hover {
+            border-left-color: var(--primary);
+        }
+        
+        .radio-group label {
+            display: block;
+            margin: 0.5rem 0;
+            padding: 0.75rem;
+            background: var(--bg-card);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .radio-group label:hover {
+            border-color: var(--primary);
+        }
+        
+        .radio-group input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--primary);
+        }
+
+        .q-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.4rem 0.6rem;
+            border-radius: 4px;
+            width: 250px;
+            font-family: monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .q-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(223, 154, 136, 0.2);
+        }
+
+        .q-input.correct {
+            border-color: var(--success);
+            background: rgba(56, 161, 105, 0.15);
+        }
+
+        .q-input.incorrect {
+            border-color: var(--error);
+            background: rgba(229, 62, 62, 0.15);
+        }
+
+        .short-input {
+            width: 60px;
+            text-align: center;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* --- Inline Explanations --- */
+        .explanation-box {
+            display: none;
+            margin-top: 0.75rem;
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--border-color);
+        }
+
+        .explanation-box.correct-exp {
+            border-left-color: var(--success);
+        }
+
+        .explanation-box.incorrect-exp {
+            border-left-color: var(--error);
+        }
+
+        .exp-text {
+            color: var(--text-muted);
+            display: block;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* --- Results Summary --- */
+        #results-summary {
+            display: none;
+            margin-top: 3rem;
+            padding: 2.5rem;
+            background: var(--bg-panel);
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid var(--primary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--text-main);
+            margin: 0.5rem 0;
+            font-family: monospace;
+        }
+
+        .tier-message {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .tier-title {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        #sync-status {
+            display: block;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <img src="nest_logo.jpeg" alt="NEST Logo" class="login-logo">
+        <div class="login-form">
+            <div class="input-group">
+                <label>Student Name</label>
+                <input type="text" id="studentName" placeholder="Enter your full name" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Class Code</label>
+                <input type="text" id="classCode" placeholder="e.g., N04A, N05C" required autocomplete="off">
+            </div>
+            <button onclick="startTest()">Commence Assignment</button>
+        </div>
+    </div>
+
+    <!-- Main Assignment Screen -->
+    <div id="assignment-screen">
+        <div class="header">
+            <div class="header-left">
+                <img src="nest_logo.jpeg" alt="NEST Logo" class="header-logo">
+                <div class="student-info">
+                    <span id="display-name">Student: </span>
+                    <span id="display-class">Class: </span>
+                </div>
+            </div>
+            <div class="timer" id="timer">20:00</div>
+        </div>
+        
+        <div class="workspace">
+            <!-- Floating Highlight Popup -->
+            <div id="highlight-popup" onclick="applyHighlight()">Highlight</div>
+
+            <!-- Reading Passage (Left Side) -->
+            <div class="passage-container" id="passage-text">
+                
+                <img src="bird_art_2.jpeg" alt="Self Driving Car Illustration" class="featured-image">
+
+                <h2 style="color: var(--text-main); border-bottom-color: var(--primary);">Driverless cars</h2>
+                
+                <p>Driverless cars may be set to become reality. At least that is, if the executives behind the taxi app, Uber, are to be believed. Currently, Uber is taking its biggest steps yet towards a driver-free world, launching the Uber Advanced Technologies Centre in Pittsburgh. The ultimate goal of this institution is to 'do research and development, primarily in the areas of mapping and vehicle safety and autonomy technology'.</p>
+
+                <p>To date, Uber has provided a chauffeur-driven taxi service for American clients. Venturing into the realms of driverless cars is therefore a new direction which will require massive investment. It is indeed a huge leap of faith on Uber's part, since technology has yet to catch up with the idea of a fully autonomous vehicle. On the as well as stay in lane, and maintain a steady cruising seed. In a patchwork fashion such cars could eventually build up to almost full automation and Uber believes that car owners will readily embrace the idea of driverless taxis. In Uber's eyes, current car owners only stand to gain by the introduction of such technology. Hiring a driverless cab means that the client does not have to pay for the cost of the driver in the cab fee. The only cost incurred by clients is for fuel, plus wear and tear. It is certainly an attractive proposition. Uber stands to benefit, too, since employees currently working as taxi drivers will be removed from the company's payroll. Apparently for car drivers and Uber, it is a win-win situation.</p>
+
+                <p>Not everyone will benefit however from this technology, the car industry being an obvious example. Not surprisingly, the industry views the concept of selt-driving cars with a sense of growing alarm. Such technology could well prove the death knell for private car ownership. As a result, the industry is dragging its feet over the manufacture and introduction of fully automated vehicles onto the market, due to commercial issues.</p>
+
+                <p>The commercial aspect apart, there is also the safety issue. Whilst a fully automated car could respond to most eventualities in the course of a trip, would it be capable of responding to unforeseen events, such as changes in route or unexpected diversions? Evidently legislative authorities are also of this opinion. Currently, no matter how much automation a car has, it still requires a driver with a full licence behind the wheel to drive on public roads. Whilst robot drivers, on the whole, have the upper hand on their human counterparts safety-wise, that still does not guarantee that they will become legal. As a consortium of researchers put it, 'I self-driving cars cut the roughly 40,000 annual US traffic fatalities in half, the car makers might get not 20,000 thank-you notes, but 20,000 lawsuits.'</p>
+
+                <p>Interestingly, Uber are now undertaking an aggressive hiring campaign for taxi drivers to meet the demand for their taxi app. It seems that even Uber is less than confident that driverless taxis will soon become a reality. Whether Uber is backing a doomed campaign or instead is about to bring in a technology that will be universally greeted with positivity and acceptance depends entirely on your viewpoint.</p>
+
+                <p>John Reynolds, a Pittsburgh taxi driver, is angry at Uber's attitude on fully automated technology. 'They are completely disregarding individual livelihoods, such as mine, as well as those of big car manufacturers in the pursuit of money. Admittedly things change and we have to roll with the times, but there should be some safeguards in place to protect those potentially affected by the introduction of new technologies. I guess I'm biased, being a taxi driver myself, but it's difficult to see it objectively.'</p>
+
+                <p>Susie Greenacre, a redident of Pittsburgh, has no such reservations about driverless cars. 'I'm all for it. Driverless cars have my backing, any day! I hate the stress of rush-hour traffic| I think if I could just hop in a driverless car which would take me anywhere I wanted I would never want to drive again!'</p>
+
+                <p>Jason Steiner, a school teacher in a Pittsburgh secondary school, is inclined to agree with Susie. 'Whilst I'm not averse to driving, I would swap the stressful daily commute by car to a driverless one if I had the chance! It just takes the pressure off driving. I would be slightly wary though, of completely dependent on a robot-driven car when it comes to having to react to unexpected obstacles in the road'.</p>
+            </div>
+
+            <!-- Questions (Right Side) -->
+            <div class="questions-container" id="quiz-form">
+
+                <h2>Questions 27-32</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Choose the correct letter, <strong>A, B, C</strong> or <strong>D</strong>.</p>
+
+                <!-- Q27 -->
+                <div class="question-block radio-group">
+                    <p><strong>27.</strong> Which of the following statements is accurate?</p>
+                    <label><input type="radio" name="q27" value="A"> A. Driverless cars conform to safety regulations.</label>
+                    <label><input type="radio" name="q27" value="B"> B. There is an obvious market for fully automated cars.</label>
+                    <label><input type="radio" name="q27" value="C"> C. Human drivers are no competition for driverless cars.</label>
+                    <label><input type="radio" name="q27" value="D"> D. Potentially, fully automated taxis are more cost-effective than normal taxis.</label>
+                    <div id="exp27" class="explanation-box"></div>
+                </div>
+
+                <!-- Q28 -->
+                <div class="question-block radio-group">
+                    <p><strong>28.</strong> Uber is investing in a technology that</p>
+                    <label><input type="radio" name="q28" value="A"> A. will prove controversial.</label>
+                    <label><input type="radio" name="q28" value="B"> B. has been tried and tested.</label>
+                    <label><input type="radio" name="q28" value="C"> C. is unlikely to prove cost-effective.</label>
+                    <label><input type="radio" name="q28" value="D"> D. will be universally welcomed.</label>
+                    <div id="exp28" class="explanation-box"></div>
+                </div>
+
+                <!-- Q29 -->
+                <div class="question-block radio-group">
+                    <p><strong>29.</strong> What is NOT true about driverless cars?</p>
+                    <label><input type="radio" name="q29" value="A"> A. They have become a reality in many countries.</label>
+                    <label><input type="radio" name="q29" value="B"> B. They may improve road safety.</label>
+                    <label><input type="radio" name="q29" value="C"> C. They will reduce the cost of travelling.</label>
+                    <label><input type="radio" name="q29" value="D"> D. They will endanger jobs.</label>
+                    <div id="exp29" class="explanation-box"></div>
+                </div>
+
+                <!-- Q30 -->
+                <div class="question-block radio-group">
+                    <p><strong>30.</strong> What can be said about current legislation?</p>
+                    <label><input type="radio" name="q30" value="A"> A. It is in favour of driverless cars.</label>
+                    <label><input type="radio" name="q30" value="B"> B. It currently doesn't favour fully automated cars.</label>
+                    <label><input type="radio" name="q30" value="C"> C. It is keeping up with technology.</label>
+                    <label><input type="radio" name="q30" value="D"> D. It already accommodates driverless cars.</label>
+                    <div id="exp30" class="explanation-box"></div>
+                </div>
+                
+                <!-- Q31 -->
+                <div class="question-block radio-group">
+                    <p><strong>31.</strong> What is the general view held by car manufacturers?</p>
+                    <label><input type="radio" name="q31" value="A"> A. Driverless cars are more dangerous than non-automated cars.</label>
+                    <label><input type="radio" name="q31" value="B"> B. Fully automated cars are too expensive to manufacture.</label>
+                    <label><input type="radio" name="q31" value="C"> C. The introduction of driverless cars will threaten their livelihoods.</label>
+                    <label><input type="radio" name="q31" value="D"> D. Technology is still too underdeveloped to manufacture driverless cars.</label>
+                    <div id="exp31" class="explanation-box"></div>
+                </div>
+
+                <!-- Q32 -->
+                <div class="question-block radio-group">
+                    <p><strong>32.</strong> What can be said about the writer's opinion of driverless cars?</p>
+                    <label><input type="radio" name="q32" value="A"> A. He is not really interested, but sceptical, that such a technology will be developed.</label>
+                    <label><input type="radio" name="q32" value="B"> B. He reserves judgement as to whether fully automated cars will become a reality.</label>
+                    <label><input type="radio" name="q32" value="C"> C. He believes that such a technology will never become a reality.</label>
+                    <label><input type="radio" name="q32" value="D"> D. He is critical of Uber's plans to introduce fully automated cars.</label>
+                    <div id="exp32" class="explanation-box"></div>
+                </div>
+
+                <h2 style="margin-top: 2rem;">Questions 33-37</h2>
+                <p style="color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.95rem;">Look at the following statements, 33-37, and the list of people.</p>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Match each statement to the correct person, <strong>A-C</strong>. You may use any letter more than once.</p>
+                
+                <div style="background: var(--bg-input); padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; font-weight: bold; border: 1px solid var(--border-color);">
+                    A. John Reynolds<br>
+                    B. Susie Greenacre<br>
+                    C. Jason Steiner
+                </div>
+
+                <div class="question-block">
+                    <p><strong>33.</strong> This person is willing to give up control of their vehicle because they appreciate the benefits of fully automated cars. <input type="text" class="q-input short-input" maxlength="1" id="q33"></p>
+                    <div id="exp33" class="explanation-box"></div>
+
+                    <p><strong>34.</strong> This person would have no regrets about giving up driving entirely in favour of being driven by a fully automated car. <input type="text" class="q-input short-input" maxlength="1" id="q34"></p>
+                    <div id="exp34" class="explanation-box"></div>
+
+                    <p><strong>35.</strong> This person is aware that the new technology of driverless cars may not provide an adequate substitute for a human driver. <input type="text" class="q-input short-input" maxlength="1" id="q35"></p>
+                    <div id="exp35" class="explanation-box"></div>
+
+                    <p><strong>36.</strong> This person believes that those affected adversely by new technology should be protected from its effects. <input type="text" class="q-input short-input" maxlength="1" id="q36"></p>
+                    <div id="exp36" class="explanation-box"></div>
+                    
+                    <p><strong>37.</strong> This person enjoys driving but only under favourable conditions. <input type="text" class="q-input short-input" maxlength="1" id="q37"></p>
+                    <div id="exp37" class="explanation-box"></div>
+                </div>
+
+                <h2 style="margin-top: 2rem;">Questions 38-40</h2>
+                <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;">Do the following statements agree with the information given in the text? Write <strong>TRUE</strong>, <strong>FALSE</strong>, or <strong>NOT GIVEN</strong>.</p>
+
+                <div class="question-block">
+                    <p><strong>38.</strong> Driverless technology will have to overcome legal and safety obstacles to become completely viable. <br><input type="text" class="q-input" id="q38" placeholder="TRUE / FALSE / NOT GIVEN" style="width: 280px; margin-top: 0.5rem;"></p>
+                    <div id="exp38" class="explanation-box"></div>
+
+                    <p><strong>39.</strong> Uber has shown nothing but complete self-conviction in its investment in driverless cars. <br><input type="text" class="q-input" id="q39" placeholder="TRUE / FALSE / NOT GIVEN" style="width: 280px; margin-top: 0.5rem;"></p>
+                    <div id="exp39" class="explanation-box"></div>
+
+                    <p><strong>40.</strong> The safety issues with driverless technology are likely to be resolved fairly quickly. <br><input type="text" class="q-input" id="q40" placeholder="TRUE / FALSE / NOT GIVEN" style="width: 280px; margin-top: 0.5rem;"></p>
+                    <div id="exp40" class="explanation-box"></div>
+                </div>
+
+                <button id="submitBtn" onclick="submitTest()" style="margin-top: 1rem; padding: 1.25rem;">Submit Assessment</button>
+
+                <!-- Results Summary Inline -->
+                <div id="results-summary">
+                    <div class="tier-title" id="tier-title">Assessment Complete</div>
+                    <div class="score-display"><span id="final-score" style="color: var(--primary);">0</span>/14</div>
+                    <div class="tier-message" id="tier-message">Processing results...</div>
+                    <span id="sync-status">Syncing grades to database...</span>
+                    <br>
+                    <button onclick="location.reload()" style="background: transparent; border: 2px solid var(--text-muted); color: var(--text-main); margin-top: 1rem; width: auto; padding: 0.75rem 2rem; transition: all 0.2s;">Return to Home</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ASSIGNMENT_NAME = "Reading Part 3: Self-Driving Car";
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxL7UqB79-fNZmL1Dskt5wOVgaur4qcYuyQvWosRVCWEFBg-clReIKD6BzGzf4cJkbz/exec';
+
+        let timeLeft = 20 * 60; // 20 minutes
+        let timerInterval;
+
+        const answersMCQ = {
+            q27: "D",
+            q28: "A",
+            q29: "A",
+            q30: "B",
+            q31: "C",
+            q32: "B"
+        };
+
+        const answerKey = {
+            q33: ["c"],
+            q34: ["b"],
+            q35: ["c"],
+            q36: ["a"],
+            q37: ["c"],
+            q38: ["true", "t"],
+            q39: ["false", "f"],
+            q40: ["not given", "ng"]
+        };
+
+        const explanations = {
+            q27: "Hiring a driverless cab means that the client does not have to pay for the cost of the driver in the cab fee. The only cost incurred by clients is for fuel, plus wear and tear.",
+            q28: "Such technology could well prove the death knell for private car ownership, so the investment could prove controversial.",
+            q29: "The passage mentions improving safety, reducing cost, and endangering jobs. The statement that they have become reality in many countries is NOT true.",
+            q30: "Whilst robot drivers have the upper hand on their human counterparts safety-wise, that still does not guarantee that they will become legal.",
+            q31: "Such technology could well prove the death knell for private car ownership (threatening their livelihoods).",
+            q32: "After reading the whole passage, there is no overly positive or negative rigid stance from the writer, reserving judgement whether it will become reality.",
+            q33: "Jason Steiner: '...I would swap the stressful daily commute by car to a driverless one if I had the chance! It just takes the pressure off driving.'",
+            q34: "Susie Greenacre: '...I think if I could just hop in a driverless car which would take me anywhere I wanted I would never want to drive again!'",
+            q35: "Jason Steiner: 'I would be slightly wary though, of completely dependent on a robot-driven car when it comes to having to react to unexpected obstacles.'",
+            q36: "John Reynolds: '...there should be some safeguards in place to protect those potentially affected by the introduction of new technologies.'",
+            q37: "Jason Steiner: 'Whilst I'm not averse to driving, I would swap the stressful daily commute...'. He enjoys it under favourable conditions but not the commute.",
+            q38: "Whilst robot drivers have the upper hand safety-wise, that still does not guarantee they will become legal. (TRUE)",
+            q39: "It seems that even Uber is less than confident that driverless taxis will soon become a reality. (FALSE)",
+            q40: "There is no information detailing that the safety issues will be resolved fairly quickly. (NOT GIVEN)"
+        };
+
+        // --- Test-Grade Highlight Tool Logic ---
+        let currentRange = null;
+
+        // Expanded listener to entire workspace to allow highlighting questions
+        document.querySelector('.workspace').addEventListener('mouseup', function(e) {
+            const selection = window.getSelection();
+            const popup = document.getElementById('highlight-popup');
+
+            if (!selection.isCollapsed && selection.toString().trim().length > 0) {
+                const range = selection.getRangeAt(0);
+                const workspaceContainer = document.querySelector('.workspace');
+
+                // Ensure selection is inside the test environment workspace
+                if (workspaceContainer.contains(range.commonAncestorContainer)) {
+                    currentRange = range;
+                    const rect = range.getBoundingClientRect();
+
+                    // Fixed positioning prevents bugginess across scroll containers
+                    popup.style.top = `${rect.top - 40}px`;
+                    popup.style.left = `${rect.left + (rect.width / 2) - 40}px`;
+                    popup.style.display = 'block';
+                    return;
+                }
+            }
+            
+            // Hide popup if clicking elsewhere without text selection
+            if (e.target.id !== 'highlight-popup') {
+                popup.style.display = 'none';
+            }
+        });
+
+        function applyHighlight() {
+            if (!currentRange) return;
+
+            try {
+                // Safely extract contents (preserves HTML tags within selection)
+                const fragment = currentRange.extractContents();
+                const mark = document.createElement('mark');
+                
+                mark.className = 'user-highlight';
+                mark.title = 'Click to remove highlight';
+                
+                // Allow removing highlight on click (preserves nested formatting)
+                mark.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Prevent re-triggering highlight popup
+                    const parent = this.parentNode;
+                    // Unpack children safely instead of forcing plain text
+                    while (this.firstChild) {
+                        parent.insertBefore(this.firstChild, this);
+                    }
+                    parent.removeChild(this);
+                    parent.normalize();
+                    
+                    window.getSelection().removeAllRanges();
+                    document.getElementById('highlight-popup').style.display = 'none';
+                });
+
+                mark.appendChild(fragment);
+                currentRange.insertNode(mark);
+                window.getSelection().removeAllRanges();
+            } catch (err) {
+                console.log("Cross-boundary highlight restricted.", err);
+                // Standard failsafe if highlighting crosses complex block barriers
+                alert("Please highlight text within a single paragraph or section.");
+            }
+
+            document.getElementById('highlight-popup').style.display = 'none';
+            currentRange = null;
+        }
+
+        function startTest() {
+            const name = document.getElementById('studentName').value.trim();
+            const code = document.getElementById('classCode').value.trim();
+
+            if (!name || !code) {
+                alert("Student Name and Class Code are required before starting the assignment.");
+                return;
+            }
+
+            document.getElementById('display-name').innerText = `Student: ${name}`;
+            document.getElementById('display-class').innerText = `Class: ${code}`;
+            
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('assignment-screen').style.display = 'flex';
+
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitTest();
+                return;
+            }
+
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerDisplay = document.getElementById('timer');
+            
+            timerDisplay.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeLeft <= 300) { 
+                timerDisplay.classList.add('warning');
+            }
+        }
+
+        function cleanString(str) {
+            return str.toLowerCase().replace(/[.,]/g, '').trim();
+        }
+
+        function submitTest() {
+            clearInterval(timerInterval);
+            let score = 0;
+            const total = 14;
+            const name = document.getElementById('studentName').value.trim() || "Anonymous (Timeout)";
+            const studentClass = document.getElementById('classCode').value.trim() || "Unknown";
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Processing Results...";
+
+            // Process MCQ (27-32)
+            for (let i = 27; i <= 32; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const expBox = document.getElementById(`exp${i}`);
+                const radios = document.querySelectorAll(`input[name="q${i}"]`);
+                radios.forEach(r => r.disabled = true);
+                
+                if (selected && selected.value === answersMCQ[`q${i}`]) {
+                    score++;
+                    expBox.classList.add('correct-exp');
+                    expBox.innerHTML = `<span style="color: var(--success); font-weight: bold;">Q${i} Correct! ✅</span><span class="exp-text">Explanation: "${explanations[`q${i}`]}"</span>`;
+                } else {
+                    expBox.classList.add('incorrect-exp');
+                    expBox.innerHTML = `<span style="color: var(--error); font-weight: bold;">Q${i} Incorrect ❌</span> The correct answer is: <strong>${answersMCQ[`q${i}`]}</strong><span class="exp-text">Explanation: "${explanations[`q${i}`]}"</span>`;
+                }
+                expBox.style.display = 'block';
+            }
+
+            // Process Text Inputs (33-40)
+            for (let i = 33; i <= 40; i++) {
+                const inputEl = document.getElementById(`q${i}`);
+                const expBox = document.getElementById(`exp${i}`);
+                const inputVal = cleanString(inputEl.value);
+                inputEl.disabled = true;
+
+                if (answerKey[`q${i}`].some(ans => cleanString(ans) === inputVal)) {
+                    score++;
+                    inputEl.classList.add('correct');
+                    expBox.classList.add('correct-exp');
+                    expBox.innerHTML = `<span style="color: var(--success); font-weight: bold;">Q${i} Correct! ✅</span><span class="exp-text">Explanation: "${explanations[`q${i}`]}"</span>`;
+                } else {
+                    inputEl.classList.add('incorrect');
+                    expBox.classList.add('incorrect-exp');
+                    expBox.innerHTML = `<span style="color: var(--error); font-weight: bold;">Q${i} Incorrect ❌</span> The correct answer is: <strong>${answerKey[`q${i}`][0].toUpperCase()}</strong><span class="exp-text">Explanation: "${explanations[`q${i}`]}"</span>`;
+                }
+                expBox.style.display = 'block';
+            }
+
+            displayResults(score);
+
+            // Fetch Setup for Google Sheets Sync
+            const submission = new URLSearchParams();
+            submission.set("assignmentName", ASSIGNMENT_NAME);
+            submission.set("assignment", ASSIGNMENT_NAME);
+            submission.set("name", name);
+            submission.set("studentClass", studentClass);
+            submission.set("score", String(score));
+            submission.set("total", String(total));
+
+            const syncStatus = document.getElementById('sync-status');
+            
+            fetch(`${GOOGLE_SCRIPT_URL}?${submission.toString()}`, {
+                method: "GET",
+                mode: "no-cors",
+                cache: "no-store"
+            })
+            .then(() => {
+                submitBtn.innerText = "Results Submitted successfully";
+                submitBtn.style.background = "var(--success)"; 
+                submitBtn.style.color = "#fff";
+                if (syncStatus) {
+                    syncStatus.innerText = "Grades synced with the central database.";
+                    syncStatus.style.color = "var(--success)";
+                }
+            })
+            .catch(() => {
+                submitBtn.innerText = "Submission Error";
+                submitBtn.style.background = "var(--text-muted)"; 
+                submitBtn.style.color = "#fff";
+                if (syncStatus) {
+                    syncStatus.innerText = "Error syncing results. Please notify your instructor.";
+                    syncStatus.style.color = "var(--error)";
+                }
+            });
+        }
+
+        function displayResults(score) {
+            const summaryBox = document.getElementById('results-summary');
+            const scoreDisplay = document.getElementById('final-score');
+            const messageDisplay = document.getElementById('tier-message');
+            const titleDisplay = document.getElementById('tier-title');
+
+            summaryBox.style.display = 'block';
+            scoreDisplay.innerText = score;
+
+            if (score >= 12) {
+                titleDisplay.innerText = "Excellent";
+                titleDisplay.style.color = "var(--success)"; 
+                scoreDisplay.style.color = "var(--success)";
+                messageDisplay.innerText = "Great job, you have a strong understanding of the material.";
+            } else if (score >= 9) {
+                titleDisplay.innerText = "Good";
+                titleDisplay.style.color = "#4299e1"; 
+                scoreDisplay.style.color = "#4299e1";
+                messageDisplay.innerText = "Solid work, but there is some room for improvement.";
+            } else if (score >= 6) {
+                titleDisplay.innerText = "Fair";
+                titleDisplay.style.color = "#ed8936"; 
+                scoreDisplay.style.color = "#ed8936";
+                messageDisplay.innerText = "Review the explanations and try to catch more details next time.";
+            } else {
+                titleDisplay.innerText = "Needs Improvement";
+                titleDisplay.style.color = "var(--error)"; 
+                scoreDisplay.style.color = "var(--error)";
+                messageDisplay.innerText = "Keep practicing your reading comprehension skills.";
+            }
+
+            // Scroll to the bottom to see results
+            setTimeout(() => {
+                summaryBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 300);
+        }
+    </script>
+</body>
+</html>

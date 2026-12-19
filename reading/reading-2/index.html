@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEST | Reading Assignment</title>
+    <style>
+        :root {
+            --primary: #dc2626; /* Blood red */
+            --primary-hover: #b91c1c;
+            --success: #10b981; /* Green for correct */
+            --bg-dark: #121212; 
+            --bg-card: #1e1e1e;
+            --bg-input: #262626;
+            --text-main: #f5f5f5;
+            --text-muted: #a3a3a3;
+            --border-color: #3f3f46;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Login Screen --- */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #262626 0%, #121212 100%);
+            z-index: 10;
+        }
+
+        .code-art {
+            font-family: monospace;
+            color: var(--text-main);
+            white-space: pre;
+            text-align: center;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+            text-shadow: 2px 2px 0px rgba(220, 38, 38, 0.5);
+        }
+
+        .login-form {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--primary);
+            width: 320px;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: #52525b;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- Main Assignment Interface --- */
+        #assignment-screen {
+            display: none;
+            width: 100%;
+            max-width: 1600px;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .student-info span {
+            margin-right: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .timer {
+            font-family: monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+            background: var(--bg-input);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .timer.warning {
+            color: var(--primary);
+            border-color: var(--primary);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .passage-container, .questions-container {
+            flex: 1;
+            padding: 2.5rem;
+            overflow-y: auto;
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .passage-container {
+            border-right: 1px solid var(--border-color);
+            background: #171717;
+        }
+
+        .questions-container {
+            background: var(--bg-dark);
+            scroll-behavior: smooth;
+        }
+
+        .vector-art {
+            text-align: center;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        h2 {
+            color: var(--text-main);
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .question-block {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--border-color);
+            transition: border-left-color 0.3s;
+        }
+
+        .question-block:hover {
+            border-left-color: var(--primary);
+        }
+
+        .q-input {
+            background: var(--bg-input);
+            border: 1px solid #71717a;
+            color: var(--text-main);
+            padding: 0.4rem 0.6rem;
+            border-radius: 4px;
+            width: 250px;
+            font-family: monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .q-input:focus {
+            outline: none;
+            border-color: var(--text-main);
+        }
+
+        .q-input.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .q-input.incorrect {
+            border-color: var(--primary);
+            background: rgba(220, 38, 38, 0.1);
+        }
+
+        .checkbox-group label {
+            display: block;
+            margin: 0.75rem 0;
+            padding: 0.75rem;
+            background: var(--bg-input);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .checkbox-group label:hover {
+            background: #3f3f46;
+        }
+
+        /* --- Inline Explanations --- */
+        .explanation-box {
+            display: none;
+            margin-top: 0.75rem;
+            padding: 1rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            background: var(--bg-input);
+            border-left: 4px solid var(--border-color);
+        }
+
+        .explanation-box.correct-exp {
+            border-left-color: var(--success);
+        }
+
+        .explanation-box.incorrect-exp {
+            border-left-color: var(--primary);
+        }
+
+        .exp-text {
+            color: var(--text-muted);
+            display: block;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* --- Results Summary --- */
+        #results-summary {
+            display: none;
+            margin-top: 3rem;
+            padding: 2.5rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+            margin: 0.5rem 0;
+            font-family: monospace;
+        }
+
+        .tier-message {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .tier-title {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        #sync-status {
+            display: block;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="code-art">
+███╗   ██╗███████╗███████╗████████╗
+████╗  ██║██╔════╝██╔════╝╚══██╔══╝
+██╔██╗ ██║█████╗  ███████╗   ██║   
+██║╚██╗██║██╔══╝  ╚════██║   ██║   
+██║ ╚████║███████╗███████║   ██║   
+╚═╝  ╚═══╝╚══════╝╚══════╝   ╚═╝   
+        </div>
+        <div class="login-form">
+            <div class="input-group">
+                <label>Test Taker Name</label>
+                <input type="text" id="studentName" placeholder="Enter your full name" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Class Code</label>
+                <input type="text" id="classCode" placeholder="e.g., N04A, N05C" required autocomplete="off">
+            </div>
+            <button onclick="startTest()">Commence Assignment</button>
+        </div>
+    </div>
+
+    <!-- Main Assignment Screen -->
+    <div id="assignment-screen">
+        <div class="header">
+            <div class="student-info">
+                <span id="display-name">Candidate: </span>
+                <span id="display-class">Class: </span>
+            </div>
+            <div class="timer" id="timer">25:00</div>
+        </div>
+        
+        <div class="workspace">
+            <!-- Reading Passage -->
+            <div class="passage-container">
+                <!-- Forensic/DNA Theme Vector Art -->
+                <div class="vector-art">
+                    <svg viewBox="0 0 100 100" width="100" height="100">
+                        <path d="M30,10 Q50,50 30,90" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M70,10 Q50,50 70,90" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="33" y1="20" x2="67" y2="20" stroke="#71717a" stroke-width="2"/>
+                        <line x1="39" y1="35" x2="61" y2="35" stroke="#71717a" stroke-width="2"/>
+                        <line x1="43" y1="50" x2="57" y2="50" stroke="#71717a" stroke-width="2"/>
+                        <line x1="39" y1="65" x2="61" y2="65" stroke="#71717a" stroke-width="2"/>
+                        <line x1="33" y1="80" x2="67" y2="80" stroke="#71717a" stroke-width="2"/>
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="#3f3f46" stroke-width="1" stroke-dasharray="4 4" />
+                    </svg>
+                </div>
+
+                <h2>Physiology and Criminality</h2>
+                <p>Prior to the 19th century, criminality was considered more of a moral or philosophical issue. Only with the advent of Italian anthropologist Cesare Lombroso did the subject of criminality take a more scientific turn. With the publication of his theories of criminal behaviour, Lombroso advanced the idea that criminal behaviour was attributable to physiological disposition rather than to any existential reasons.</p>
+
+                <p>In his 'atavistic form' theory published in 1876, Lombroso claimed that criminality was heritable. He proposed that a distinct biological class of people were prone to criminality. Such people, he claimed, exhibited 'atavistic' or primitive features and were 'throwbacks', bearing physical resemblances to Man's predecessors, the Neanderthals. Characterised by a strong, well-defined jaw and heavy brow, they certainly had little to recommend them in the beauty stakes. With such features, coupled with a tendency towards criminal behaviour, Lombroso's atavistic type was certainly not cut out for social success. Just for good measure, Lombroso also included other distinguishing features to identify criminals, such as bloodshot eyes and curly hair for murderers and thick lips and protruding ears for sex offenders. It has to be wondered, given the unusual appearance with which they were credited, how such individuals would have got close enough to their victims to begin with and, more to the point, how any such criminals hoped to get away with their crime, seeing as they were so readily identifiable.</p>
+
+                <p>In hindsight, Lombroso's hypothesis seems ludicrous and deeply flawed. One major failing in Lombroso's theory of an atavistic type is that no proper controls were used in studies designed to support his hypo-thesis. All individuals were confined to a criminal population, no comparison being made at the time with non-criminal control groups. Secondly, the concept of what constitutes a crime is in itself a social construct and can vary cross-culturally and over time. Therefore, the argument that criminal behaviour is inherited is hard to sustain. Finally, in the light of modern genetic research, complex behaviours are not considered to be controlled by single genes, thereby completely ruling out any possibility of inherited criminality.</p>
+
+                <p>Surprisingly, given his strong conviction of a biological disposition towards criminality, Lombroso later modified his views to admit environmental influences in determining criminal behaviour. Such views now form the basis of contemporary theories of criminality. In recognition of this fact, contemporary criminologists have bestowed on Lombroso the honorary title 'the father of criminology'. Furthermore, despite scientific failings in his experimental approach, Lombroso is to be credited with shifting the study of criminal behaviour from a moral basis to an empirical one, thereby placing the study of criminology on a more scientific footing.</p>
+
+                <p>The argument for a biological basis to criminality resurfaced, however, nearly a century later with Sheldon's theory of somatotypes. In 1949, Sheldon advanced the theory that individuals fell within three broad physical types: the ectomorph, mesomorph and endomorph. The ectomorph was essentially thin, the mesomorph muscular and athletic, whilst the endomorph type was said to be fat and rather lethargic. Each physical type, Sheldon claimed, was associated with a distinct personality and temperament. Ectomorphs were characterised by a solitary and restrained nature, whilst mesomorphs were said to be adventurous and endomorphs relaxed and pleasure-loving. Unfortunately for the mesomorphs, Sheldon also claimed that those corresponding to this physical type had criminal tendencies. By linking inherited physical types with personality, Sheldon thereby was hypothesising a hereditary aspect to criminal behaviour. Sheldon's studies of mesomorphic college students did to some extent confirm his theory as did a later study conducted by Putwain and Sammons as recently as 2002. In partial support of Sheldon's theory, an increased level of testosterone associated with a mesomorphic build could explain such a biological disposition towards criminality associated with a particular body type. However, social prejudices and self-fulfilling prophecies could also be at play in the above average correlation between mesomorphic types and criminal behaviour in society.</p>
+
+                <p>Following on from Sheldon's hypothesis, a further argument for a biological disposition to criminality was proposed in the 1960s. This time, hereditary tendencies were linked to genetic defect or chromosomal abnormality. Variations of the normal 'XY' genetic component or genotype of males were hypothesised to determine criminal behaviour from homicide to violent crime. The theory was based on the unproven assumption that possession of an extra 'X' chromosome 'feminises' a man and so conversely having an extra male 'Y' chromosome should make a man more masculine and aggressive. However, this somewhat weak hypothesis was severely undermined by the study of Epps in 1995. Epps demonstrated that possessing an extra 'Y' chromosome, as in the 'XYY' genotype, made an individual no more likely to commit violent crime than anyone else. The further finding that testosterone levels amongst 'XYY' men are no different from 'XY' men and that the former are no more aggressive than the latter sounded the final death knell for the hypothesis of a criminal type determined by genotype alone.</p>
+
+                <p>At least those who place trust in rehabilitation programmes to reform criminal types can now breathe a sigh of relief. It would seem that the rather pessimistic prognosis for individuals born with a certain physique or genotype no longer holds credence in scientific circles. If biological predisposition does play a role in criminality, it seems to be at least tempered by environmental and social factors to a large extent.</p>
+            </div>
+
+            <!-- Questions -->
+            <div class="questions-container" id="quiz-form">
+                <h2>Questions 14-24</h2>
+                <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;">Complete the timeline diagram below. Write <strong>NO MORE THAN THREE WORDS</strong> from the passage for each answer.</p>
+
+                <div class="question-block">
+                    <h3 style="color: var(--text-muted); margin-top: 0; font-family: monospace;">[ 1876 ]</h3>
+                    
+                    <p>14. No longer is criminality confined to a <input type="text" class="q-input" id="q14"></p>
+                    <div id="exp14" class="explanation-box"></div>
+
+                    <p>15. Italian scientist, Lombroso proposes a <input type="text" class="q-input" id="q15"> to criminality.</p>
+                    <div id="exp15" class="explanation-box"></div>
+
+                    <p>16. A biological theory of criminality presupposes that such a condition is <input type="text" class="q-input" id="q16">.</p>
+                    <div id="exp16" class="explanation-box"></div>
+
+                    <p>17. Criminal types are claimed to be <input type="text" class="q-input" id="q17"> distinctive ‘atavistic’ or primitive features.</p>
+                    <div id="exp17" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <h3 style="color: var(--text-muted); margin-top: 0; font-family: monospace;">[ 1949 ]</h3>
+                    
+                    <p>18. In common with Lombroso, Sheldon proposes a <input type="text" class="q-input" id="q18"> to criminality.</p>
+                    <div id="exp18" class="explanation-box"></div>
+
+                    <p>19. Body types are <input type="text" class="q-input" id="q19"> particular dispositions.</p>
+                    <div id="exp19" class="explanation-box"></div>
+
+                    <p>20. Mesomorphs are types considered to have <input type="text" class="q-input" id="q20">.</p>
+                    <div id="exp20" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <h3 style="color: var(--text-muted); margin-top: 0; font-family: monospace;">[ 1960s ]</h3>
+                    
+                    <p>21. <input type="text" class="q-input" id="q21"> is now implicated in a biological disposition towards criminality.</p>
+                    <div id="exp21" class="explanation-box"></div>
+
+                    <p>22. An additional ‘Y’ chromosome is associated with more <input type="text" class="q-input" id="q22"> males.</p>
+                    <div id="exp22" class="explanation-box"></div>
+
+                    <p>23. The proposed link between criminality and genotype is <input type="text" class="q-input" id="q23"> Epps’ study of 1995.</p>
+                    <div id="exp23" class="explanation-box"></div>
+                </div>
+
+                <div class="question-block">
+                    <h3 style="color: var(--text-muted); margin-top: 0; font-family: monospace;">[ TODAY ]</h3>
+                    <p>A purely biological basis to criminality is discredited.</p>
+                    
+                    <p>24. Genetic factors are thought to be moderated by <input type="text" class="q-input" id="q24"> elements.</p>
+                    <div id="exp24" class="explanation-box"></div>
+                </div>
+
+                <h2 style="margin-top: 2rem;">Questions 25-26</h2>
+                <div class="question-block checkbox-group">
+                    <p style="font-size: 0.95rem;">Choose <strong>TWO</strong> letters, A-E.</p>
+                    <label><input type="checkbox" name="q2526" value="A" id="mcq-A"> A. Criminality is largely determined by physical attractiveness rather than genetics.</label>
+                    <label><input type="checkbox" name="q2526" value="B" id="mcq-B"> B. Lombroso's theories regarding atavistic features are widely accepted in modern genetics.</label>
+                    <label><input type="checkbox" name="q2526" value="C" id="mcq-C"> C. Epps' 1995 study proved that an extra Y chromosome directly increases male aggression.</label>
+                    <label><input type="checkbox" name="q2526" value="D" id="mcq-D"> D. Recently there has been a shift away from the emphasis of biological factors as a basis of criminality.</label>
+                    <label><input type="checkbox" name="q2526" value="E" id="mcq-E"> E. Biological evidence may partially support Sheldon’s theory of somatotypes.</label>
+                    <div id="exp2526" class="explanation-box"></div>
+                </div>
+
+                <button id="submitBtn" onclick="submitTest()" style="margin-top: 1rem; padding: 1.25rem;">Submit Investigation File</button>
+
+                <!-- Results Summary Inline -->
+                <div id="results-summary">
+                    <div class="tier-title" id="tier-title">Case Closed</div>
+                    <div class="score-display"><span id="final-score" style="color: var(--primary);">0</span>/13</div>
+                    <div class="tier-message" id="tier-message">Processing forensics...</div>
+                    <span id="sync-status">Syncing results to precinct...</span>
+                    <br>
+                    <button onclick="location.reload()" style="background: transparent; border: 1px solid var(--text-muted); color: var(--text-main); margin-top: 1rem; width: auto; padding: 0.75rem 2rem;">Return to Precinct</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ASSIGNMENT_NAME = "NEST: Physiology and Criminality File";
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxL7UqB79-fNZmL1Dskt5wOVgaur4qcYuyQvWosRVCWEFBg-clReIKD6BzGzf4cJkbz/exec';
+
+        let timeLeft = 25 * 60; // 25 minutes
+        let timerInterval;
+
+        const answerKey = {
+            q14: ["moral or philosophical", "moral", "philosophical"],
+            q15: ["physiological disposition", "biological disposition", "physiological", "biological"],
+            q16: ["heritable", "inherited"],
+            q17: ["characterised by", "characterized by"],
+            q18: ["hereditary aspect", "biological basis"],
+            q19: ["associated with"],
+            q20: ["criminal tendencies"],
+            q21: ["chromosomal abnormality", "genetic defect"],
+            q22: ["masculine and aggressive"],
+            q23: ["severely undermined by", "undermined by"],
+            q24: ["environmental and social", "social and environmental"],
+        };
+        const mcqAnswers = ["D", "E"];
+
+        const explanations = {
+            q14: "Prior to the 19th century, criminality was considered more of a moral or philosophical issue.",
+            q15: "Lombroso advanced the idea that criminal behaviour was attributable to physiological disposition...",
+            q16: "...Lombroso claimed that criminality was heritable.",
+            q17: "Characterised by a strong, well-defined jaw...",
+            q18: "The argument for a biological basis... resurfaced... with Sheldon's theory...",
+            q19: "Each physical type... was associated with a distinct personality...",
+            q20: "...corresponding to this physical type had criminal tendencies.",
+            q21: "hereditary tendencies were linked to genetic defect or chromosomal abnormality.",
+            q22: "...having an extra male 'Y' chromosome should make a man more masculine and aggressive.",
+            q23: "However, this somewhat weak hypothesis was severely undermined by the study of Epps in 1995.",
+            q24: "...tempered by environmental and social factors...",
+            q2526: "Shift away from biological factors (D) and biological evidence partially supports Sheldon (E)."
+        };
+
+        function startTest() {
+            const name = document.getElementById('studentName').value.trim();
+            const code = document.getElementById('classCode').value.trim();
+
+            if (!name || !code) {
+                alert("Operator Name and Class Code are required before accessing the file.");
+                return;
+            }
+
+            document.getElementById('display-name').innerText = `Candidate: ${name}`;
+            document.getElementById('display-class').innerText = `Class: ${code}`;
+            
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('assignment-screen').style.display = 'flex';
+
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitTest();
+                return;
+            }
+
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerDisplay = document.getElementById('timer');
+            
+            timerDisplay.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeLeft <= 300) { 
+                timerDisplay.classList.add('warning');
+            }
+        }
+
+        function cleanString(str) {
+            return str.toLowerCase().replace(/[.,]/g, '').trim();
+        }
+
+        function submitTest() {
+            clearInterval(timerInterval);
+            let score = 0;
+            const total = 13;
+            const name = document.getElementById('studentName').value.trim() || "Anonymous (Timeout)";
+            const studentClass = document.getElementById('classCode').value.trim() || "Unknown";
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Processing Evidence...";
+
+            // Process Fill-in-the-blanks
+            for (let i = 14; i <= 24; i++) {
+                const inputEl = document.getElementById(`q${i}`);
+                const expBox = document.getElementById(`exp${i}`);
+                const inputVal = cleanString(inputEl.value);
+                inputEl.disabled = true;
+
+                if (answerKey[`q${i}`].some(ans => cleanString(ans) === inputVal)) {
+                    score++;
+                    inputEl.classList.add('correct');
+                    expBox.classList.add('correct-exp');
+                    expBox.innerHTML = `<span style="color: var(--success); font-weight: bold;">Correct! ✅</span><span class="exp-text">Evidence: "${explanations[`q${i}`]}"</span>`;
+                } else {
+                    inputEl.classList.add('incorrect');
+                    expBox.classList.add('incorrect-exp');
+                    expBox.innerHTML = `<span style="color: var(--primary); font-weight: bold;">Incorrect ❌</span> The correct answer is: <strong>${answerKey[`q${i}`][0]}</strong><span class="exp-text">Evidence: "${explanations[`q${i}`]}"</span>`;
+                }
+                expBox.style.display = 'block';
+            }
+
+            // Process MCQs
+            const checkboxes = document.querySelectorAll('input[name="q2526"]');
+            let selectedMCQ = [];
+            checkboxes.forEach(cb => {
+                cb.disabled = true;
+                if (cb.checked) selectedMCQ.push(cb.value);
+            });
+
+            let mcqCorrect = 0;
+            selectedMCQ.forEach(val => {
+                if (mcqAnswers.includes(val)) mcqCorrect++;
+            });
+            score += mcqCorrect;
+
+            const mcqExpBox = document.getElementById('exp2526');
+            if (mcqCorrect === 2) {
+                mcqExpBox.classList.add('correct-exp');
+                mcqExpBox.innerHTML = `<span style="color: var(--success); font-weight: bold;">Both Correct! ✅</span><span class="exp-text">Evidence: ${explanations['q2526']}</span>`;
+            } else {
+                mcqExpBox.classList.add('incorrect-exp');
+                mcqExpBox.innerHTML = `<span style="color: var(--primary); font-weight: bold;">Incorrect ❌</span> The correct answers are: <strong>D, E</strong><span class="exp-text">Evidence: ${explanations['q2526']}</span>`;
+            }
+            mcqExpBox.style.display = 'block';
+
+            displayResults(score);
+
+            // Fetch Setup for Google Sheets Sync
+            const submission = new URLSearchParams();
+            submission.set("assignmentName", ASSIGNMENT_NAME);
+            submission.set("assignment", ASSIGNMENT_NAME);
+            submission.set("name", name);
+            submission.set("studentClass", studentClass);
+            submission.set("score", String(score));
+            submission.set("total", String(total));
+
+            const syncStatus = document.getElementById('sync-status');
+            
+            fetch(`${GOOGLE_SCRIPT_URL}?${submission.toString()}`, {
+                method: "GET",
+                mode: "no-cors",
+                cache: "no-store"
+            })
+            .then(() => {
+                submitBtn.innerText = "File Synced to Precinct";
+                submitBtn.style.background = "#10b981"; // Success green
+                if (syncStatus) {
+                    syncStatus.innerText = "Results successfully synced to your commanding officer.";
+                    syncStatus.style.color = "var(--success)";
+                }
+            })
+            .catch(() => {
+                submitBtn.innerText = "Sync Failed";
+                submitBtn.style.background = "#52525b"; // Muted grey
+                if (syncStatus) {
+                    syncStatus.innerText = "Error syncing results. Check your connection.";
+                    syncStatus.style.color = "var(--primary)";
+                }
+            });
+        }
+
+        function displayResults(score) {
+            const summaryBox = document.getElementById('results-summary');
+            const scoreDisplay = document.getElementById('final-score');
+            const messageDisplay = document.getElementById('tier-message');
+            const titleDisplay = document.getElementById('tier-title');
+
+            summaryBox.style.display = 'block';
+            scoreDisplay.innerText = score;
+
+            // Tiered Mockery Messages
+            if (score >= 12) {
+                titleDisplay.innerText = "Master Detective";
+                titleDisplay.style.color = "#10b981"; // Green
+                scoreDisplay.style.color = "#10b981";
+                messageDisplay.innerText = "Sherlock Holmes is shaking. You totally cracked the case! 🕵️‍♂️🔥";
+            } else if (score >= 9) {
+                titleDisplay.innerText = "Field Agent";
+                titleDisplay.style.color = "#3b82f6"; // Blue
+                scoreDisplay.style.color = "#3b82f6";
+                messageDisplay.innerText = "Not bad, detective. You caught the petty thief, but the mastermind got away. 🚓👀";
+            } else if (score >= 6) {
+                titleDisplay.innerText = "Rookie Beat Cop";
+                titleDisplay.style.color = "#f59e0b"; // Yellow
+                scoreDisplay.style.color = "#f59e0b";
+                messageDisplay.innerText = "Are you investigating with your eyes closed? Wake up and read the clues! 😴🔍";
+            } else {
+                titleDisplay.innerText = "Prime Suspect";
+                titleDisplay.style.color = "#dc2626"; // Red
+                scoreDisplay.style.color = "#dc2626";
+                messageDisplay.innerText = "You just let the serial killer escape. Back to the police academy with you! 🤡🚨";
+            }
+
+            // Scroll to the bottom to see results
+            setTimeout(() => {
+                summaryBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 300);
+        }
+    </script>
+</body>
+</html>

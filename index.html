@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEST | Homework</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#df9a88;--primary-shadow:#a96a58;--on-primary:#231a15;--leaf:#7fc241;--tomato:#e0554a;--butter:#f2c477;--sky:#8fb8e8;
+--bg-main:#26201c;--bg-card:#1d1815;--bg-input:#2f2822;--border:#4a3d34;--text:#fcece8;--muted:#b3a59c}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 Nunito,system-ui,sans-serif;color:var(--text);background:radial-gradient(circle at 50% 0,#3a2e27 0,var(--bg-main) 60%) fixed}
+main{max-width:860px;margin:0 auto;padding:36px 16px 60px}
+.hero{text-align:center;margin-bottom:28px}
+.hero img{width:120px;height:120px;border-radius:50%;background:var(--bg-card);border:4px solid var(--border);object-fit:contain;padding:6px}
+.hero h1{margin:12px 0 4px;font-size:30px;font-weight:800}
+.hero p{margin:0;color:var(--muted)}
+.search{display:block;width:100%;margin:20px 0 6px;padding:12px 16px;font:inherit;color:var(--text);background:var(--bg-input);border:2px solid var(--border);border-radius:12px}
+.search:focus{outline:none;border-color:var(--primary)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
+.tabs button{font:800 14px Nunito,sans-serif;letter-spacing:.5px;text-transform:uppercase;padding:8px 14px;border-radius:999px;border:2px solid var(--border);background:var(--bg-card);color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+section{margin:0 0 26px}
+section h2{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+section h2 .dot{width:12px;height:12px;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--bg-card);border:2px solid var(--border);border-top:5px solid var(--c);border-radius:14px;padding:14px 16px;transition:transform .12s,border-color .12s}
+a.card:hover,a.card:focus{transform:translateY(-2px);border-color:var(--c)}
+.card .n{font-size:13px;font-weight:800;color:var(--c);letter-spacing:.5px;text-transform:uppercase}
+.card .t{font-size:19px;font-weight:800;margin:2px 0 4px}
+.card .m{font-size:14px;color:var(--muted)}
+.empty{color:var(--muted);font-style:italic;background:var(--bg-card);border:2px dashed var(--border);border-radius:14px;padding:14px 16px}
+footer{text-align:center;color:var(--muted);font-size:14px;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="assets/logo.png" alt="NEST logo">
+    <h1>NEST Homework</h1>
+    <p>Nurturing English Skills Together · chọn bài tập của bạn</p>
+    <input class="search" id="q" type="search" placeholder="Search / Tìm bài (e.g. wolfhound, listening 3)" aria-label="Search homework">
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+  <footer>🪺 NEST · Thái Hòa, Nghệ An</footer>
+</main>
+<script>
+/* ===== EDIT HERE: add one line per homework. path = folder name of the homework ===== */
+const HOMEWORK = [
+  { skill:"reading",   path:"reading/reading-1",     title:"How the mind ages",           meta:"Passage 1 · Q1–13 · 20 min" },
+  { skill:"reading",   path:"reading/reading-2",     title:"Physiology and criminality",  meta:"Q14–24 · 25 min" },
+  { skill:"reading",   path:"reading/reading-3",     title:"3D printers",                 meta:"Q1–10 · 20 min" },
+  { skill:"reading",   path:"reading/reading-4",     title:"Driverless cars",             meta:"Q27–40 · 20 min" },
+  { skill:"reading",   path:"reading/reading-5",     title:"A gentle giant and a pint-sized bully", meta:"Q1–10 · 20 min" },
+  { skill:"listening", path:"listening/listening-2", title:"Listening Part 1",            meta:"Q1–10 · 7 min audio" },
+  { skill:"listening", path:"listening/listening-3", title:"Listening Part 2",            meta:"Q11–20 · 7 min audio" },
+  { skill:"writing",   path:"writing/writing-1",     title:"Task 2: Opinion essay",       meta:"25 min" },
+  { skill:"grammar",   path:"grammar/grammar-1",     title:"Grammar and vocab test #1",   meta:"30 min" },
+];
+/* ================================================================================ */
+const SKILLS = [
+  { id:"reading",   label:"Reading",   c:"var(--primary)" },
+  { id:"listening", label:"Listening", c:"var(--leaf)" },
+  { id:"writing",   label:"Writing",   c:"var(--butter)" },
+  { id:"speaking",  label:"Speaking",  c:"var(--sky)" },
+  { id:"grammar",   label:"Grammar & Vocab", c:"var(--tomato)" },
+];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tab = new URLSearchParams(location.search).get("skill") || "all";
+const tabs = document.getElementById("tabs"), list = document.getElementById("list"), q = document.getElementById("q");
+function render(){
+  tabs.innerHTML = [{id:"all",label:"All"},...SKILLS].map(s=>`<button data-t="${s.id}" class="${tab===s.id?"on":""}">${s.label}</button>`).join("");
+  const term = q.value.trim().toLowerCase();
+  list.innerHTML = SKILLS.filter(s => tab==="all" || tab===s.id).map(s => {
+    const items = HOMEWORK.filter(h => h.skill===s.id && (!term || (h.title+" "+h.meta+" "+h.path).toLowerCase().includes(term)));
+    if (term && !items.length) return "";
+    const nums = {}; 
+    const cards = items.map(h => `<a class="card" style="--c:${s.c}" href="${esc(h.path)}/"><div class="n">${esc(h.path.split("/").pop().replace("-"," "))}</div><div class="t">${esc(h.title)}</div><div class="m">${esc(h.meta||"")}</div></a>`).join("");
+    return `<section><h2><span class="dot" style="background:${s.c}"></span>${s.label}</h2>${cards ? `<div class="grid">${cards}</div>` : `<div class="empty">Coming soon</div>`}</section>`;
+  }).join("") || `<div class="empty">No homework found.</div>`;
+}
+tabs.onclick = e => { const t = e.target.dataset.t; if (!t) return; tab = t; history.replaceState(null,"",t==="all"?location.pathname:"?skill="+t); render(); };
+q.oninput = render; render();
+</script>
+</body>
+</html>
